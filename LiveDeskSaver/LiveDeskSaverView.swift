@@ -89,7 +89,7 @@ final class LiveDeskSaverView: ScreenSaverView {
     private var index = 0
     private var config = SaverConfig()
     private var observers: [NSObjectProtocol] = []
-    private var itemEndObserver: NSObjectProtocol?
+    private var itemObservers: [NSObjectProtocol] = []
     private var timer: Timer?
     private var mode = Mode.idle
     private var idleTicks = 0
@@ -113,7 +113,7 @@ final class LiveDeskSaverView: ScreenSaverView {
     deinit {
         timer?.invalidate()
         observers.forEach { NotificationCenter.default.removeObserver($0) }
-        if let itemEndObserver { NotificationCenter.default.removeObserver(itemEndObserver) }
+        itemObservers.forEach { NotificationCenter.default.removeObserver($0) }
     }
 
     override var hasConfigureSheet: Bool { false }
@@ -200,6 +200,8 @@ final class LiveDeskSaverView: ScreenSaverView {
             }
         }
         if player.isMuted == audible { player.isMuted = !audible }
+        // A video that cannot be opened never ends, so skip it here.
+        if playlist.count > 1, player.currentItem?.status == .failed { advance() }
         if player.rate == 0 { player.play() }
     }
 
@@ -232,12 +234,14 @@ final class LiveDeskSaverView: ScreenSaverView {
         } else {
             player.actionAtItemEnd = .pause
             player.replaceCurrentItem(with: AVPlayerItem(url: playlist[0]))
-            itemEndObserver = NotificationCenter.default.addObserver(
-                forName: .AVPlayerItemDidPlayToEndTime, object: nil, queue: .main
-            ) { [weak self] note in
-                guard let self, let item = note.object as? AVPlayerItem,
-                      item === self.player?.currentItem else { return }
-                self.advance()
+            // A video that fails part-way moves on like one that ended.
+            let names: [Notification.Name] = [.AVPlayerItemDidPlayToEndTime, .AVPlayerItemFailedToPlayToEndTime]
+            itemObservers = names.map { name in
+                NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
+                    guard let self, let item = note.object as? AVPlayerItem,
+                          item === self.player?.currentItem else { return }
+                    self.advance()
+                }
             }
         }
     }
@@ -251,8 +255,8 @@ final class LiveDeskSaverView: ScreenSaverView {
 
     private func tearDown() {
         guard player != nil else { return }
-        if let itemEndObserver { NotificationCenter.default.removeObserver(itemEndObserver) }
-        itemEndObserver = nil
+        itemObservers.forEach { NotificationCenter.default.removeObserver($0) }
+        itemObservers = []
         player?.pause()
         player?.removeAllItems()
         looper = nil
