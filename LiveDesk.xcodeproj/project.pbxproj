@@ -12,9 +12,11 @@
 		0907B82D7E3C9AE81E88ABD5 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F04593ED75B7177524BA0E64 /* LibraryView.swift */; };
 		18EF207460CA2466562AFA64 /* SaverConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B096EDA795B75E4782674DFE /* SaverConfig.swift */; };
 		1D26C4F8E1C47D84ED0084C1 /* SaverConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B096EDA795B75E4782674DFE /* SaverConfig.swift */; };
+		24F3EE1C72011961EDE2B680 /* thumbnail.png in Resources */ = {isa = PBXBuildFile; fileRef = 5AEECB1DA8E97B7B3638D856 /* thumbnail.png */; };
 		3601E78DF133CDE5EFD3CA4A /* ScreenSaverService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92B35CD1A87739CF11100BB5 /* ScreenSaverService.swift */; };
 		57D90A60D16B16926AF39E4F /* WallpaperEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89EB4E71A1D3BBEF255B2D4A /* WallpaperEngine.swift */; };
 		7255733F9D476A13D7260C16 /* LiveDeskApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F496B437576B5243142D7F4 /* LiveDeskApp.swift */; };
+		7A12973998192428C66CC656 /* thumbnail@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = CB56FFAF65C0DD05C1FC72C5 /* thumbnail@2x.png */; };
 		8598BDD70B97DBCF8D60B6B5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A6CD6E20F025BC8BB80DE15E /* Assets.xcassets */; };
 		88E4544D81A215B6BDE06285 /* MediaProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26940C0C18FFEAC914718DD /* MediaProbe.swift */; };
 		8CEE5358FAC42C5D61552FD2 /* LiveDeskSaver.bundle in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 31764613E7E4F83DFBE331FC /* LiveDeskSaver.bundle */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -74,6 +76,7 @@
 		35D4B0F990B495D986FBD152 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		4205A3AA5BC971AE76950C58 /* MediaItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaItem.swift; sourceTree = "<group>"; };
 		56E1252E85BA351977D98BCF /* DisplayInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayInfo.swift; sourceTree = "<group>"; };
+		5AEECB1DA8E97B7B3638D856 /* thumbnail.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = thumbnail.png; sourceTree = "<group>"; };
 		61333B4D8927075591EAA7DF /* LiveDeskTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDeskTests.swift; sourceTree = "<group>"; };
 		6A10F1ABFC7D851D90A2BECA /* LiveDeskTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LiveDeskTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		6C4AC279741E1C32D894B082 /* AerialLockScreenService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AerialLockScreenService.swift; sourceTree = "<group>"; };
@@ -86,6 +89,7 @@
 		A6CD6E20F025BC8BB80DE15E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B096EDA795B75E4782674DFE /* SaverConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaverConfig.swift; sourceTree = "<group>"; };
 		BF916ED34C1976A4CA573236 /* ScreenSaverPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenSaverPage.swift; sourceTree = "<group>"; };
+		CB56FFAF65C0DD05C1FC72C5 /* thumbnail@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "thumbnail@2x.png"; sourceTree = "<group>"; };
 		E1B6BB9280667803BB1A7731 /* LibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryStore.swift; sourceTree = "<group>"; };
 		EBFC41BA25E86BD4D7D0E832 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		EE0DB98CD4837F172F02A825 /* DisplaysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplaysView.swift; sourceTree = "<group>"; };
@@ -152,6 +156,8 @@
 			children = (
 				35D4B0F990B495D986FBD152 /* Info.plist */,
 				FAEC535E11D1C8EAE6985C4D /* LiveDeskSaverView.swift */,
+				5AEECB1DA8E97B7B3638D856 /* thumbnail.png */,
+				CB56FFAF65C0DD05C1FC72C5 /* thumbnail@2x.png */,
 			);
 			path = LiveDeskSaver;
 			sourceTree = "<group>";
@@ -216,6 +222,7 @@
 			buildConfigurationList = 828CCC3B73C0C3092AC439A5 /* Build configuration list for PBXNativeTarget "LiveDeskSaver" */;
 			buildPhases = (
 				5AA66A58224593D932CBDF05 /* Sources */,
+				1C0D271BC2CE40343E5FBE15 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -308,6 +315,15 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		1C0D271BC2CE40343E5FBE15 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				24F3EE1C72011961EDE2B680 /* thumbnail.png in Resources */,
+				7A12973998192428C66CC656 /* thumbnail@2x.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9AC38A7C8B0A14077DDD870A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -381,7 +397,7 @@
 		14430484B5B2BF66925E3D8E /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				COMBINE_HIDPI_IMAGES = YES;
+				COMBINE_HIDPI_IMAGES = NO;
 				INFOPLIST_FILE = LiveDeskSaver/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -594,7 +610,7 @@
 		F22F8DF62AFCAE7D5ADB93E2 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				COMBINE_HIDPI_IMAGES = YES;
+				COMBINE_HIDPI_IMAGES = NO;
 				INFOPLIST_FILE = LiveDeskSaver/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

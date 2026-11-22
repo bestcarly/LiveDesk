@@ -25,8 +25,14 @@ final class VideoWallpaperWindow {
     private var isPlaying = false
 
     init(screen: NSScreen) {
-        window = NSWindow(
-            contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        // A panel, not a window: AppKit ignores panels when it decides whether the app has
+        // visible windows, so the main window still opens at launch and on a Dock click.
+        let panel = NSPanel(
+            contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered, defer: false)
+        panel.hidesOnDeactivate = false
+        panel.isFloatingPanel = false
+        window = panel
         window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)))
         window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]
         window.isOpaque = true

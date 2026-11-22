@@ -60,10 +60,14 @@ final class ScreenSaverService: ObservableObject {
     func refreshStatus() {
         let installed = Bundle(url: Self.installedURL)
         isInstalled = installed != nil
-        let installedBuild = installed?.object(forInfoDictionaryKey: "CFBundleVersion") as? String
-        let bundledBuild = Self.bundledURL.flatMap { Bundle(url: $0) }?
-            .object(forInfoDictionaryKey: "CFBundleVersion") as? String
-        needsUpdate = isInstalled && bundledBuild != nil && installedBuild != bundledBuild
+        // Compare the binaries, not the version: a rebuilt saver keeps its version number.
+        let bundled = Self.bundledURL.flatMap { Bundle(url: $0) }
+        if let installedBinary = installed?.executableURL, let bundledBinary = bundled?.executableURL {
+            needsUpdate = !FileManager.default.contentsEqual(
+                atPath: installedBinary.path, andPath: bundledBinary.path)
+        } else {
+            needsUpdate = false
+        }
         isSelectedInSystem = isInstalled ? Self.readSystemSelection() : nil
     }
 
