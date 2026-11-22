@@ -1,4 +1,3 @@
-import AVFoundation
 import Foundation
 
 struct AerialAsset: Identifiable, Hashable {
@@ -8,23 +7,57 @@ struct AerialAsset: Identifiable, Hashable {
     var hasBackup: Bool
 }
 
-/// Experimental. macOS 14+ plays the "aerial" videos from this folder on the real lock screen,
-/// so swapping one of those files makes the lock screen play the user's video. The folder is owned
-/// by the system, hence the administrator prompt, and a system update can undo or break the swap.
+/// Experimental. macOS plays the "aerial" videos from a known folder on the real lock screen, so
+/// swapping one of those files makes the lock screen play the user's video. A system update or a
+/// re-download of the aerial can undo the swap.
 @MainActor
 final class AerialLockScreenService: ObservableObject {
     @Published private(set) var assets: [AerialAsset] = []
     @Published private(set) var isWorking = false
     @Published var lastError: String?
 
-    private static let root = URL(
-        fileURLWithPath: "/Library/Application Support/com.apple.idleassetsd/Customer", isDirectory: true)
-    private static let videos = root.appendingPathComponent("4KSDR240FPS", isDirectory: true)
+    /// Where this macOS version keeps the downloaded aerials.
+    private struct Layout {
+        let videos: URL
+        let entries: URL
+        /// The system-wide folder is root-owned; the per-user one is not.
+        let needsAdministrator: Bool
+    }
+
+    private static var layout: Layout? {
+        let fm = FileManager.default
+        // macOS 26 (verified on 26.6): per user, managed by the wallpaper agent.
+        let user = SaverStore.realHome.appendingPathComponent(
+            "Library/Application Support/com.apple.wallpaper/aerials", isDirectory: true)
+        let userVideos = user.appendingPathComponent("videos", isDirectory: true)
+        if fm.fileExists(atPath: userVideos.path) {
+            return Layout(
+                videos: userVideos, entries: user.appendingPathComponent("manifest/entries.json"),
+                needsAdministrator: false)
+        }
+        // macOS 14 and 15: system-wide, managed by idleassetsd.
+        let system = URL(
+            fileURLWithPath: "/Library/Application Support/com.apple.idleassetsd/Customer", isDirectory: true)
+        let systemVideos = system.appendingPathComponent("4KSDR240FPS", isDirectory: true)
+        if fm.fileExists(atPath: systemVideos.path) {
+            return Layout(
+                videos: systemVideos, entries: system.appendingPathComponent("entries.json"),
+                needsAdministrator: true)
+        }
+        return nil
+    }
+
+    /// Whether replacing an aerial asks for an administrator password on this system.
+    var needsAdministrator: Bool { Self.layout?.needsAdministrator ?? false }
 
     func reload() {
-        let names = Self.assetNames()
+        guard let layout = Self.layout else {
+            assets = []
+            return
+        }
+        let names = Self.assetNames(at: layout.entries)
         let files = (try? FileManager.default.contentsOfDirectory(
-            at: Self.videos, includingPropertiesForKeys: nil)) ?? []
+            at: layout.videos, includingPropertiesForKeys: nil)) ?? []
         assets = files
             .filter { $0.pathExtension.lowercased() == "mov" }
             .map { url in
@@ -37,19 +70,18 @@ final class AerialLockScreenService: ObservableObject {
     }
 
     func replace(_ asset: AerialAsset, with item: MediaItem) async {
-        guard item.kind == .video else { return }
+        guard item.kind == .video, let layout = Self.layout else { return }
         isWorking = true
         defer { isWorking = false }
         do {
-            let exported = try await Self.exportHEVC(item.fileURL)
+            let exported = try await AerialVideoEncoder.encode(item.fileURL)
             defer { try? FileManager.default.removeItem(at: exported) }
             let backup = Self.backupURL(for: asset.id)
-            let script = [
-                "[ -f \(Shell.quote(backup.path)) ] || /bin/cp \(Shell.quote(asset.fileURL.path)) \(Shell.quote(backup.path))",
-                "/bin/cp -f \(Shell.quote(exported.path)) \(Shell.quote(asset.fileURL.path))",
+            try Self.run([
+                "[ -f \(Shell.quote(backup.path)) ] || /bin/cp -p \(Shell.quote(asset.fileURL.path)) \(Shell.quote(backup.path))",
+                "/bin/cat \(Shell.quote(exported.path)) > \(Shell.quote(asset.fileURL.path))",
                 Self.reloadCommand,
-            ].joined(separator: " && ")
-            try Shell.runPrivileged(script)
+            ], privileged: layout.needsAdministrator)
             lastError = nil
         } catch {
             lastError = error.localizedDescription
@@ -58,18 +90,30 @@ final class AerialLockScreenService: ObservableObject {
     }
 
     func restore(_ asset: AerialAsset) {
+        guard let layout = Self.layout else { return }
         let backup = Self.backupURL(for: asset.id)
         do {
-            try Shell.runPrivileged([
-                "/bin/cp -f \(Shell.quote(backup.path)) \(Shell.quote(asset.fileURL.path))",
+            try Self.run([
+                "/bin/cp -pf \(Shell.quote(backup.path)) \(Shell.quote(asset.fileURL.path))",
                 "/bin/rm -f \(Shell.quote(backup.path))",
                 Self.reloadCommand,
-            ].joined(separator: " && "))
+            ], privileged: layout.needsAdministrator)
             lastError = nil
         } catch {
             lastError = error.localizedDescription
         }
         reload()
+    }
+
+    /// Replacing writes into the existing file (`cat >`), so it keeps its owner, mode and the extended
+    /// attributes the system uses to recognise the download; `cp` would replace those attributes.
+    private static func run(_ commands: [String], privileged: Bool) throws {
+        let script = commands.joined(separator: " && ")
+        if privileged {
+            try Shell.runPrivileged(script)
+        } else {
+            _ = try Shell.run("/bin/sh", ["-c", script])
+        }
     }
 
     private static let reloadCommand = "(/usr/bin/killall WallpaperAerialsExtension 2>/dev/null; true)"
@@ -78,7 +122,7 @@ final class AerialLockScreenService: ObservableObject {
         AppPaths.aerialBackups.appendingPathComponent("\(id).mov")
     }
 
-    private static func assetNames() -> [String: String] {
+    private static func assetNames(at entriesURL: URL) -> [String: String] {
         struct Entries: Decodable {
             struct Asset: Decodable {
                 let id: String
@@ -86,26 +130,11 @@ final class AerialLockScreenService: ObservableObject {
             }
             let assets: [Asset]
         }
-        guard let data = try? Data(contentsOf: root.appendingPathComponent("entries.json")),
+        guard let data = try? Data(contentsOf: entriesURL),
               let entries = try? JSONDecoder().decode(Entries.self, from: data)
         else { return [:] }
         return Dictionary(
             entries.assets.compactMap { asset in asset.accessibilityLabel.map { (asset.id, $0) } },
             uniquingKeysWith: { first, _ in first })
-    }
-
-    private static func exportHEVC(_ source: URL) async throws -> URL {
-        let output = FileManager.default.temporaryDirectory
-            .appendingPathComponent("livedesk-\(UUID().uuidString).mov")
-        guard let session = AVAssetExportSession(
-            asset: AVURLAsset(url: source), presetName: AVAssetExportPresetHEVC3840x2160)
-        else { throw ShellError(message: "无法转码该视频") }
-        session.outputURL = output
-        session.outputFileType = .mov
-        await session.export()
-        guard session.status == .completed else {
-            throw ShellError(message: session.error?.localizedDescription ?? "视频转码失败")
-        }
-        return output
     }
 }

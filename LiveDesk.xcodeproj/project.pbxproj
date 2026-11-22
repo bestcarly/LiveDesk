@@ -11,6 +11,7 @@
 		086CDEE6D5DC1C07153ABF25 /* AppPaths.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30FC1D9DD2CBD02E2BD2727B /* AppPaths.swift */; };
 		0907B82D7E3C9AE81E88ABD5 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F04593ED75B7177524BA0E64 /* LibraryView.swift */; };
 		18EF207460CA2466562AFA64 /* SaverConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B096EDA795B75E4782674DFE /* SaverConfig.swift */; };
+		1913BF4BB56C3E4A13109ECF /* AerialVideoEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05D5056832C12A91A5C9177 /* AerialVideoEncoder.swift */; };
 		1D26C4F8E1C47D84ED0084C1 /* SaverConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B096EDA795B75E4782674DFE /* SaverConfig.swift */; };
 		24F3EE1C72011961EDE2B680 /* thumbnail.png in Resources */ = {isa = PBXBuildFile; fileRef = 5AEECB1DA8E97B7B3638D856 /* thumbnail.png */; };
 		3601E78DF133CDE5EFD3CA4A /* ScreenSaverService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92B35CD1A87739CF11100BB5 /* ScreenSaverService.swift */; };
@@ -90,6 +91,7 @@
 		B096EDA795B75E4782674DFE /* SaverConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaverConfig.swift; sourceTree = "<group>"; };
 		BF916ED34C1976A4CA573236 /* ScreenSaverPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenSaverPage.swift; sourceTree = "<group>"; };
 		CB56FFAF65C0DD05C1FC72C5 /* thumbnail@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "thumbnail@2x.png"; sourceTree = "<group>"; };
+		D05D5056832C12A91A5C9177 /* AerialVideoEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AerialVideoEncoder.swift; sourceTree = "<group>"; };
 		E1B6BB9280667803BB1A7731 /* LibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryStore.swift; sourceTree = "<group>"; };
 		EBFC41BA25E86BD4D7D0E832 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		EE0DB98CD4837F172F02A825 /* DisplaysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplaysView.swift; sourceTree = "<group>"; };
@@ -119,6 +121,7 @@
 			isa = PBXGroup;
 			children = (
 				6C4AC279741E1C32D894B082 /* AerialLockScreenService.swift */,
+				D05D5056832C12A91A5C9177 /* AerialVideoEncoder.swift */,
 				30FC1D9DD2CBD02E2BD2727B /* AppPaths.swift */,
 				79C958B362DA7570C9448D55 /* AppSettings.swift */,
 				56E1252E85BA351977D98BCF /* DisplayInfo.swift */,
@@ -340,6 +343,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C047CB4CE4D8A4F40CF5B84B /* AerialLockScreenService.swift in Sources */,
+				1913BF4BB56C3E4A13109ECF /* AerialVideoEncoder.swift in Sources */,
 				086CDEE6D5DC1C07153ABF25 /* AppPaths.swift in Sources */,
 				067B846A51BB2F77E4BBA8E8 /* AppSettings.swift in Sources */,
 				D619392B116A3BBE076BDEAF /* DisplayInfo.swift in Sources */,
