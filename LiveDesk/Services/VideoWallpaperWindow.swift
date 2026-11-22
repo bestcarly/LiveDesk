@@ -32,6 +32,8 @@ final class VideoWallpaperWindow {
             backing: .buffered, defer: false)
         panel.hidesOnDeactivate = false
         panel.isFloatingPanel = false
+        // Hiding the app (⌘H) must not take the wallpaper away.
+        panel.canHide = false
         window = panel
         window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)))
         window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]
