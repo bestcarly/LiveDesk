@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 
 struct ScreenSaverState: Codable, Equatable {
     var playlist: [UUID] = []
@@ -27,13 +28,21 @@ final class ScreenSaverService: ObservableObject {
     private let library: LibraryStore
     /// What the saver currently plays; nil when nothing is published.
     private var publishedConfig: SaverConfig?
+    private var cancellables = Set<AnyCancellable>()
 
     init(library: LibraryStore) {
         self.library = library
         state = JSONFile.read(ScreenSaverState.self, from: AppPaths.screenSaverState) ?? ScreenSaverState()
         publishedConfig = SaverStore.load()?.config
+        prune(keeping: Set(library.items.map(\.id)))
         updatePendingChanges()
         refreshStatus()
+
+        library.$items
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] items in self?.prune(keeping: Set(items.map(\.id))) }
+            .store(in: &cancellables)
     }
 
     static var installedURL: URL {
@@ -60,6 +69,12 @@ final class ScreenSaverService: ObservableObject {
     private func updatePendingChanges() {
         let desired = desiredConfig
         hasPendingChanges = publishedConfig.map { $0 != desired } ?? !desired.videos.isEmpty
+    }
+
+    /// Drops videos that left the library, so the playlist and its visible rows stay in step.
+    private func prune(keeping ids: Set<UUID>) {
+        let kept = state.playlist.filter { ids.contains($0) }
+        if kept != state.playlist { state.playlist = kept }
     }
 
     func contains(_ id: UUID) -> Bool { state.playlist.contains(id) }
