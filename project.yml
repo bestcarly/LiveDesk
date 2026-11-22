@@ -1,0 +1,87 @@
+name: LiveDesk
+options:
+  bundleIdPrefix: com.bestcarly
+  deploymentTarget:
+    macOS: "14.0"
+  developmentLanguage: zh-Hans
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: "-"
+    DEAD_CODE_STRIPPING: YES
+targets:
+  LiveDesk:
+    type: application
+    platform: macOS
+    sources:
+      - LiveDesk
+      - Shared
+    dependencies:
+      - target: LiveDeskSaver
+        embed: false
+        copy:
+          destination: resources
+    info:
+      path: LiveDesk/Info.plist
+      properties:
+        CFBundleDisplayName: LiveDesk
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        NSHumanReadableCopyright: ""
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bestcarly.LiveDesk
+        ENABLE_HARDENED_RUNTIME: YES
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  LiveDeskSaver:
+    type: bundle
+    platform: macOS
+    sources:
+      - LiveDeskSaver
+      - Shared
+    info:
+      path: LiveDeskSaver/Info.plist
+      properties:
+        CFBundleDisplayName: LiveDesk
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSPrincipalClass: LiveDeskSaverView
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bestcarly.LiveDesk.Saver
+        WRAPPER_EXTENSION: saver
+        PRODUCT_NAME: LiveDeskSaver
+  LiveDeskTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - LiveDeskTests
+    dependencies:
+      - target: LiveDesk
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bestcarly.LiveDeskTests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/LiveDesk.app/Contents/MacOS/LiveDesk
+        BUNDLE_LOADER: $(TEST_HOST)
+schemes:
+  LiveDesk:
+    build:
+      targets:
+        LiveDesk: all
+        LiveDeskSaver: all
+        LiveDeskTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - LiveDeskTests
+    archive:
+      config: Release
