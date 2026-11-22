@@ -72,4 +72,26 @@ final class LiveDeskTests: XCTestCase {
     func testShellQuoteEscapesSingleQuotes() {
         XCTAssertEqual(Shell.quote("/a b/it's.mov"), "'/a b/it'\\''s.mov'")
     }
+
+    func testGuardedCopyOnlyCopiesRegularFilesOfTheOwner() throws {
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let source = root.appendingPathComponent("it's source.mov")
+        let link = root.appendingPathComponent("link.mov")
+        let destination = root.appendingPathComponent("aerial.mov")
+        try Data("new".utf8).write(to: source)
+        try Data("old".utf8).write(to: destination)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: source)
+
+        func copy(_ url: URL, owner: uid_t = getuid()) throws {
+            try Shell.run("/bin/sh", ["-c", AerialLockScreenService.guardedCopyCommand(
+                from: url, over: destination, owner: owner)])
+        }
+
+        XCTAssertThrowsError(try copy(link))
+        XCTAssertThrowsError(try copy(source, owner: getuid() + 1))
+        XCTAssertEqual(try Data(contentsOf: destination), Data("old".utf8))
+
+        try copy(source)
+        XCTAssertEqual(try Data(contentsOf: destination), Data("new".utf8))
+    }
 }

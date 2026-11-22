@@ -76,12 +76,18 @@ final class AerialLockScreenService: ObservableObject {
         do {
             let exported = try await AerialVideoEncoder.encode(item.fileURL)
             defer { try? FileManager.default.removeItem(at: exported) }
-            let backup = Self.backupURL(for: asset.id)
-            try Self.run([
-                "[ -f \(Shell.quote(backup.path)) ] || /bin/cp -p \(Shell.quote(asset.fileURL.path)) \(Shell.quote(backup.path))",
-                "/bin/cat \(Shell.quote(exported.path)) > \(Shell.quote(asset.fileURL.path))",
-                Self.reloadCommand,
-            ], privileged: layout.needsAdministrator)
+            try Self.backUp(asset)
+            if layout.needsAdministrator {
+                try Shell.runPrivileged(
+                    Self.guardedCopyCommand(from: exported, over: asset.fileURL) + " && " + Self.reloadCommand)
+            } else {
+                // Writing into the existing file (`cat >`) keeps its owner, mode and the extended
+                // attributes the system uses to recognise the download.
+                try Self.run([
+                    "/bin/cat \(Shell.quote(exported.path)) > \(Shell.quote(asset.fileURL.path))",
+                    Self.reloadCommand,
+                ])
+            }
             lastError = nil
         } catch {
             lastError = error.localizedDescription
@@ -93,11 +99,17 @@ final class AerialLockScreenService: ObservableObject {
         guard let layout = Self.layout else { return }
         let backup = Self.backupURL(for: asset.id)
         do {
-            try Self.run([
-                "/bin/cp -pf \(Shell.quote(backup.path)) \(Shell.quote(asset.fileURL.path))",
-                "/bin/rm -f \(Shell.quote(backup.path))",
-                Self.reloadCommand,
-            ], privileged: layout.needsAdministrator)
+            if layout.needsAdministrator {
+                try Shell.runPrivileged(
+                    Self.guardedCopyCommand(from: backup, over: asset.fileURL) + " && " + Self.reloadCommand)
+                try FileManager.default.removeItem(at: backup)
+            } else {
+                try Self.run([
+                    "/bin/cp -pf \(Shell.quote(backup.path)) \(Shell.quote(asset.fileURL.path))",
+                    "/bin/rm -f \(Shell.quote(backup.path))",
+                    Self.reloadCommand,
+                ])
+            }
             lastError = nil
         } catch {
             lastError = error.localizedDescription
@@ -105,15 +117,40 @@ final class AerialLockScreenService: ObservableObject {
         reload()
     }
 
-    /// Replacing writes into the existing file (`cat >`), so it keeps its owner, mode and the extended
-    /// attributes the system uses to recognise the download; `cp` would replace those attributes.
-    private static func run(_ commands: [String], privileged: Bool) throws {
-        let script = commands.joined(separator: " && ")
-        if privileged {
-            try Shell.runPrivileged(script)
-        } else {
-            _ = try Shell.run("/bin/sh", ["-c", script])
-        }
+    /// Keeps the original aerial, once. Always runs as the user, because the backup folder is
+    /// user-writable. The copy only takes the backup's name when it is complete, so an interrupted
+    /// copy is never mistaken for the original.
+    private static func backUp(_ asset: AerialAsset) throws {
+        let backup = backupURL(for: asset.id)
+        let partial = backup.appendingPathExtension("partial")
+        try run([
+            "[ -f \(Shell.quote(backup.path)) ] || { /bin/cp -pf \(Shell.quote(asset.fileURL.path)) \(Shell.quote(partial.path))",
+            "/bin/mv -f \(Shell.quote(partial.path)) \(Shell.quote(backup.path)); }",
+        ])
+    }
+
+    private static func run(_ commands: [String]) throws {
+        try Shell.run("/bin/sh", ["-c", commands.joined(separator: " && ")])
+    }
+
+    /// The command root runs to copy a file from a folder the user can write to over an aerial.
+    /// Root must not trust such a path: a link planted there would make it copy a file the user
+    /// cannot read into the world-readable aerial. So the source is opened without following
+    /// symlinks and copied only if it is a regular file owned by the user. The existing aerial is
+    /// written in place, which keeps its owner, mode and extended attributes.
+    static func guardedCopyCommand(from source: URL, over destination: URL, owner: uid_t = getuid()) -> String {
+        let program = [
+            "use Fcntl",
+            "sysopen(my $in, $ARGV[0], O_RDONLY | O_NOFOLLOW) or die qq{cannot open the source: $!}",
+            "my @st = stat($in)",
+            "die q{the source is not a regular file owned by the user} unless @st && -f _ && $st[4] == $ARGV[2]",
+            "sysopen(my $out, $ARGV[1], O_WRONLY | O_TRUNC) or die qq{cannot open the destination: $!}",
+            "while (1) { my $n = sysread($in, my $buf, 1 << 20); die qq{read failed: $!} unless defined $n; last unless $n;"
+                + " my $off = 0; while ($off < $n) { my $w = syswrite($out, $buf, $n - $off, $off);"
+                + " die qq{write failed: $!} unless defined $w; $off += $w } }",
+            "close($out) or die qq{write failed: $!}",
+        ].joined(separator: "; ")
+        return "/usr/bin/perl -e \(Shell.quote(program)) \(Shell.quote(source.path)) \(Shell.quote(destination.path)) \(owner)"
     }
 
     private static let reloadCommand = "(/usr/bin/killall WallpaperAerialsExtension 2>/dev/null; true)"
