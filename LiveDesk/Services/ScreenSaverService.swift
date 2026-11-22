@@ -13,7 +13,7 @@ final class ScreenSaverService: ObservableObject {
         didSet {
             guard state != oldValue else { return }
             try? JSONFile.write(state, to: AppPaths.screenSaverState)
-            hasPendingChanges = true
+            updatePendingChanges()
         }
     }
     @Published private(set) var isInstalled = false
@@ -25,10 +25,14 @@ final class ScreenSaverService: ObservableObject {
     @Published var lastError: String?
 
     private let library: LibraryStore
+    /// What the saver currently plays; nil when nothing is published.
+    private var publishedConfig: SaverConfig?
 
     init(library: LibraryStore) {
         self.library = library
         state = JSONFile.read(ScreenSaverState.self, from: AppPaths.screenSaverState) ?? ScreenSaverState()
+        publishedConfig = SaverStore.load()?.config
+        updatePendingChanges()
         refreshStatus()
     }
 
@@ -44,6 +48,18 @@ final class ScreenSaverService: ObservableObject {
 
     var playlistItems: [MediaItem] {
         state.playlist.compactMap { library.item($0) }
+    }
+
+    /// The config the saver would get if the current state were applied.
+    private var desiredConfig: SaverConfig {
+        var config = state.options
+        config.videos = playlistItems.filter { $0.kind == .video }.map(\.fileName)
+        return config
+    }
+
+    private func updatePendingChanges() {
+        let desired = desiredConfig
+        hasPendingChanges = publishedConfig.map { $0 != desired } ?? !desired.videos.isEmpty
     }
 
     func contains(_ id: UUID) -> Bool { state.playlist.contains(id) }
@@ -76,7 +92,6 @@ final class ScreenSaverService: ObservableObject {
         do {
             if !isInstalled || needsUpdate { try install() }
             try publish()
-            hasPendingChanges = false
             lastError = nil
         } catch {
             lastError = error.localizedDescription
@@ -90,6 +105,8 @@ final class ScreenSaverService: ObservableObject {
             try? FileManager.default.removeItem(at: directory)
         }
         storeDirectory = nil
+        publishedConfig = nil
+        updatePendingChanges()
         refreshStatus()
     }
 
@@ -133,15 +150,16 @@ final class ScreenSaverService: ObservableObject {
 
     /// Writes the config and videos to the first store directory that accepts them.
     private func publish() throws {
-        var config = state.options
+        let config = desiredConfig
         let items = playlistItems.filter { $0.kind == .video }
-        config.videos = items.map(\.fileName)
 
         var failure: Error?
         for directory in SaverStore.candidates {
             do {
                 try write(config, items: items, to: directory)
                 storeDirectory = directory
+                publishedConfig = config
+                updatePendingChanges()
                 // The saver uses the newest config it finds, so leave only one behind.
                 for other in SaverStore.candidates where other != directory {
                     try? FileManager.default.removeItem(at: other)

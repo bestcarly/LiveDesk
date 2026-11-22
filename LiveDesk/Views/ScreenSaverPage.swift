@@ -24,7 +24,7 @@ struct ScreenSaverPage: View {
                 HStack {
                     Button(applyTitle) { screenSaver.apply() }
                         .buttonStyle(.borderedProminent)
-                        .disabled(screenSaver.playlistItems.isEmpty)
+                        .disabled(screenSaver.playlistItems.isEmpty && !screenSaver.hasPendingChanges)
                     Button("预览") { screenSaver.startNow() }
                         .disabled(!screenSaver.isInstalled)
                     Button("打开系统屏保设置") { screenSaver.openScreenSaverSettings() }
