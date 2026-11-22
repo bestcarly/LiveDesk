@@ -1,0 +1,652 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		067B846A51BB2F77E4BBA8E8 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79C958B362DA7570C9448D55 /* AppSettings.swift */; };
+		086CDEE6D5DC1C07153ABF25 /* AppPaths.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30FC1D9DD2CBD02E2BD2727B /* AppPaths.swift */; };
+		0907B82D7E3C9AE81E88ABD5 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F04593ED75B7177524BA0E64 /* LibraryView.swift */; };
+		18EF207460CA2466562AFA64 /* SaverConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B096EDA795B75E4782674DFE /* SaverConfig.swift */; };
+		1D26C4F8E1C47D84ED0084C1 /* SaverConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B096EDA795B75E4782674DFE /* SaverConfig.swift */; };
+		3601E78DF133CDE5EFD3CA4A /* ScreenSaverService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92B35CD1A87739CF11100BB5 /* ScreenSaverService.swift */; };
+		57D90A60D16B16926AF39E4F /* WallpaperEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89EB4E71A1D3BBEF255B2D4A /* WallpaperEngine.swift */; };
+		7255733F9D476A13D7260C16 /* LiveDeskApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F496B437576B5243142D7F4 /* LiveDeskApp.swift */; };
+		8598BDD70B97DBCF8D60B6B5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A6CD6E20F025BC8BB80DE15E /* Assets.xcassets */; };
+		88E4544D81A215B6BDE06285 /* MediaProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26940C0C18FFEAC914718DD /* MediaProbe.swift */; };
+		8CEE5358FAC42C5D61552FD2 /* LiveDeskSaver.bundle in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 31764613E7E4F83DFBE331FC /* LiveDeskSaver.bundle */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		90050465E459B10CC799AE55 /* LockScreenPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 953D5479B1A97147AEDF7B3C /* LockScreenPage.swift */; };
+		9466ED6C81F3BD04C0E7EF19 /* VideoWallpaperWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C14ECDA3C21EC8274CA3BEF /* VideoWallpaperWindow.swift */; };
+		952A16648BE382FD7CADCAF2 /* ScreenSaverPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF916ED34C1976A4CA573236 /* ScreenSaverPage.swift */; };
+		99D8B6E78C125D6639F4E9E7 /* MediaItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4205A3AA5BC971AE76950C58 /* MediaItem.swift */; };
+		9E68C67307AD2831A71D3F83 /* LibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1B6BB9280667803BB1A7731 /* LibraryStore.swift */; };
+		9FB85EEA7D94BD745E62AAC0 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBFC41BA25E86BD4D7D0E832 /* SettingsView.swift */; };
+		A293C3EE5FFE40DC088C4737 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BAFC330E85554AB6EBB403D /* MainView.swift */; };
+		B779E7D91822528CFD461B8D /* DisplaysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0DB98CD4837F172F02A825 /* DisplaysView.swift */; };
+		B7E25EE197A16EE1A77970EF /* Shell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E20CD4AB6599F4BD9F41838 /* Shell.swift */; };
+		C047CB4CE4D8A4F40CF5B84B /* AerialLockScreenService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C4AC279741E1C32D894B082 /* AerialLockScreenService.swift */; };
+		D205659A1FFA3C5E507E020C /* LiveDeskSaverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAEC535E11D1C8EAE6985C4D /* LiveDeskSaverView.swift */; };
+		D619392B116A3BBE076BDEAF /* DisplayInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56E1252E85BA351977D98BCF /* DisplayInfo.swift */; };
+		DDA740E1889D4590DF0B5B5A /* LiveDeskTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61333B4D8927075591EAA7DF /* LiveDeskTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		6805BD0470249DBFD89DE2D4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5200BD75DFDED00722913267 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EFCB37B9F297AE2CF909FF57;
+			remoteInfo = LiveDesk;
+		};
+		69CC23437FE9EFB1ABBC1B64 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5200BD75DFDED00722913267 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 492888E744D5942C0367DBF6;
+			remoteInfo = LiveDeskSaver;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		98FFB3EC039F8AD0AA4BA5D3 /* Embed Dependencies */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 7;
+			files = (
+				8CEE5358FAC42C5D61552FD2 /* LiveDeskSaver.bundle in Embed Dependencies */,
+			);
+			name = "Embed Dependencies";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		1C14ECDA3C21EC8274CA3BEF /* VideoWallpaperWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoWallpaperWindow.swift; sourceTree = "<group>"; };
+		1E20CD4AB6599F4BD9F41838 /* Shell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell.swift; sourceTree = "<group>"; };
+		1F496B437576B5243142D7F4 /* LiveDeskApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDeskApp.swift; sourceTree = "<group>"; };
+		2BAFC330E85554AB6EBB403D /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
+		30FC1D9DD2CBD02E2BD2727B /* AppPaths.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPaths.swift; sourceTree = "<group>"; };
+		31764613E7E4F83DFBE331FC /* LiveDeskSaver.bundle */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LiveDeskSaver.bundle; sourceTree = BUILT_PRODUCTS_DIR; };
+		35D4B0F990B495D986FBD152 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		4205A3AA5BC971AE76950C58 /* MediaItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaItem.swift; sourceTree = "<group>"; };
+		56E1252E85BA351977D98BCF /* DisplayInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayInfo.swift; sourceTree = "<group>"; };
+		61333B4D8927075591EAA7DF /* LiveDeskTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDeskTests.swift; sourceTree = "<group>"; };
+		6A10F1ABFC7D851D90A2BECA /* LiveDeskTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LiveDeskTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6C4AC279741E1C32D894B082 /* AerialLockScreenService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AerialLockScreenService.swift; sourceTree = "<group>"; };
+		79C958B362DA7570C9448D55 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		89EB4E71A1D3BBEF255B2D4A /* WallpaperEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperEngine.swift; sourceTree = "<group>"; };
+		92B35CD1A87739CF11100BB5 /* ScreenSaverService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenSaverService.swift; sourceTree = "<group>"; };
+		953D5479B1A97147AEDF7B3C /* LockScreenPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenPage.swift; sourceTree = "<group>"; };
+		9F8DD1F546AA4E4BF4724361 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A26940C0C18FFEAC914718DD /* MediaProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaProbe.swift; sourceTree = "<group>"; };
+		A6CD6E20F025BC8BB80DE15E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B096EDA795B75E4782674DFE /* SaverConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaverConfig.swift; sourceTree = "<group>"; };
+		BF916ED34C1976A4CA573236 /* ScreenSaverPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenSaverPage.swift; sourceTree = "<group>"; };
+		E1B6BB9280667803BB1A7731 /* LibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryStore.swift; sourceTree = "<group>"; };
+		EBFC41BA25E86BD4D7D0E832 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		EE0DB98CD4837F172F02A825 /* DisplaysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplaysView.swift; sourceTree = "<group>"; };
+		EE1648419AC06EF386E2071C /* LiveDesk.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LiveDesk.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F04593ED75B7177524BA0E64 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+		FAEC535E11D1C8EAE6985C4D /* LiveDeskSaverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDeskSaverView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		100FF515B3096669E60BABED /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				4205A3AA5BC971AE76950C58 /* MediaItem.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		1490F5D77253F4D2C89961B3 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				B096EDA795B75E4782674DFE /* SaverConfig.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		22B2739FDF39E2994D62D775 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				6C4AC279741E1C32D894B082 /* AerialLockScreenService.swift */,
+				30FC1D9DD2CBD02E2BD2727B /* AppPaths.swift */,
+				79C958B362DA7570C9448D55 /* AppSettings.swift */,
+				56E1252E85BA351977D98BCF /* DisplayInfo.swift */,
+				E1B6BB9280667803BB1A7731 /* LibraryStore.swift */,
+				A26940C0C18FFEAC914718DD /* MediaProbe.swift */,
+				92B35CD1A87739CF11100BB5 /* ScreenSaverService.swift */,
+				1E20CD4AB6599F4BD9F41838 /* Shell.swift */,
+				1C14ECDA3C21EC8274CA3BEF /* VideoWallpaperWindow.swift */,
+				89EB4E71A1D3BBEF255B2D4A /* WallpaperEngine.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		474EC030C64E5B71AA55EC0F /* LiveDeskTests */ = {
+			isa = PBXGroup;
+			children = (
+				61333B4D8927075591EAA7DF /* LiveDeskTests.swift */,
+			);
+			path = LiveDeskTests;
+			sourceTree = "<group>";
+		};
+		51326B30971A335E03411F73 = {
+			isa = PBXGroup;
+			children = (
+				DD1524DDB4DE30475B8A21A8 /* LiveDesk */,
+				7091CD81DEF78216D3D3F7E9 /* LiveDeskSaver */,
+				474EC030C64E5B71AA55EC0F /* LiveDeskTests */,
+				1490F5D77253F4D2C89961B3 /* Shared */,
+				C6D6700E941C85CC47C11FCD /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7091CD81DEF78216D3D3F7E9 /* LiveDeskSaver */ = {
+			isa = PBXGroup;
+			children = (
+				35D4B0F990B495D986FBD152 /* Info.plist */,
+				FAEC535E11D1C8EAE6985C4D /* LiveDeskSaverView.swift */,
+			);
+			path = LiveDeskSaver;
+			sourceTree = "<group>";
+		};
+		96033D0A19AAD96B7B5CAB7A /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A6CD6E20F025BC8BB80DE15E /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		C6D6700E941C85CC47C11FCD /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				EE1648419AC06EF386E2071C /* LiveDesk.app */,
+				31764613E7E4F83DFBE331FC /* LiveDeskSaver.bundle */,
+				6A10F1ABFC7D851D90A2BECA /* LiveDeskTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		DD1524DDB4DE30475B8A21A8 /* LiveDesk */ = {
+			isa = PBXGroup;
+			children = (
+				9F8DD1F546AA4E4BF4724361 /* Info.plist */,
+				FC094660F699A81B655F4311 /* App */,
+				100FF515B3096669E60BABED /* Models */,
+				96033D0A19AAD96B7B5CAB7A /* Resources */,
+				22B2739FDF39E2994D62D775 /* Services */,
+				E426D1A6FAD88D87AEC0DE55 /* Views */,
+			);
+			path = LiveDesk;
+			sourceTree = "<group>";
+		};
+		E426D1A6FAD88D87AEC0DE55 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				EE0DB98CD4837F172F02A825 /* DisplaysView.swift */,
+				F04593ED75B7177524BA0E64 /* LibraryView.swift */,
+				953D5479B1A97147AEDF7B3C /* LockScreenPage.swift */,
+				2BAFC330E85554AB6EBB403D /* MainView.swift */,
+				BF916ED34C1976A4CA573236 /* ScreenSaverPage.swift */,
+				EBFC41BA25E86BD4D7D0E832 /* SettingsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		FC094660F699A81B655F4311 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				1F496B437576B5243142D7F4 /* LiveDeskApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		492888E744D5942C0367DBF6 /* LiveDeskSaver */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 828CCC3B73C0C3092AC439A5 /* Build configuration list for PBXNativeTarget "LiveDeskSaver" */;
+			buildPhases = (
+				5AA66A58224593D932CBDF05 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LiveDeskSaver;
+			packageProductDependencies = (
+			);
+			productName = LiveDeskSaver;
+			productReference = 31764613E7E4F83DFBE331FC /* LiveDeskSaver.bundle */;
+			productType = "com.apple.product-type.bundle";
+		};
+		D68848D183032B950024A2ED /* LiveDeskTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AABDBE4EE33624FDEE9DCA72 /* Build configuration list for PBXNativeTarget "LiveDeskTests" */;
+			buildPhases = (
+				99BCCC4BDAAE9B8B979E6531 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2AC49459AF011B9AA1F1EF36 /* PBXTargetDependency */,
+			);
+			name = LiveDeskTests;
+			packageProductDependencies = (
+			);
+			productName = LiveDeskTests;
+			productReference = 6A10F1ABFC7D851D90A2BECA /* LiveDeskTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		EFCB37B9F297AE2CF909FF57 /* LiveDesk */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4E893B8ADC4745464D93E3C6 /* Build configuration list for PBXNativeTarget "LiveDesk" */;
+			buildPhases = (
+				475E94F68EA0B85EB8927AAD /* Sources */,
+				9AC38A7C8B0A14077DDD870A /* Resources */,
+				98FFB3EC039F8AD0AA4BA5D3 /* Embed Dependencies */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2E6DA33F480D89916072FCC6 /* PBXTargetDependency */,
+			);
+			name = LiveDesk;
+			packageProductDependencies = (
+			);
+			productName = LiveDesk;
+			productReference = EE1648419AC06EF386E2071C /* LiveDesk.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5200BD75DFDED00722913267 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					492888E744D5942C0367DBF6 = {
+						ProvisioningStyle = Automatic;
+					};
+					D68848D183032B950024A2ED = {
+						ProvisioningStyle = Automatic;
+					};
+					EFCB37B9F297AE2CF909FF57 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = A34001031AF79AA9D43B18B7 /* Build configuration list for PBXProject "LiveDesk" */;
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = 51326B30971A335E03411F73;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = C6D6700E941C85CC47C11FCD /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				EFCB37B9F297AE2CF909FF57 /* LiveDesk */,
+				492888E744D5942C0367DBF6 /* LiveDeskSaver */,
+				D68848D183032B950024A2ED /* LiveDeskTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		9AC38A7C8B0A14077DDD870A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8598BDD70B97DBCF8D60B6B5 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		475E94F68EA0B85EB8927AAD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C047CB4CE4D8A4F40CF5B84B /* AerialLockScreenService.swift in Sources */,
+				086CDEE6D5DC1C07153ABF25 /* AppPaths.swift in Sources */,
+				067B846A51BB2F77E4BBA8E8 /* AppSettings.swift in Sources */,
+				D619392B116A3BBE076BDEAF /* DisplayInfo.swift in Sources */,
+				B779E7D91822528CFD461B8D /* DisplaysView.swift in Sources */,
+				9E68C67307AD2831A71D3F83 /* LibraryStore.swift in Sources */,
+				0907B82D7E3C9AE81E88ABD5 /* LibraryView.swift in Sources */,
+				7255733F9D476A13D7260C16 /* LiveDeskApp.swift in Sources */,
+				90050465E459B10CC799AE55 /* LockScreenPage.swift in Sources */,
+				A293C3EE5FFE40DC088C4737 /* MainView.swift in Sources */,
+				99D8B6E78C125D6639F4E9E7 /* MediaItem.swift in Sources */,
+				88E4544D81A215B6BDE06285 /* MediaProbe.swift in Sources */,
+				18EF207460CA2466562AFA64 /* SaverConfig.swift in Sources */,
+				952A16648BE382FD7CADCAF2 /* ScreenSaverPage.swift in Sources */,
+				3601E78DF133CDE5EFD3CA4A /* ScreenSaverService.swift in Sources */,
+				9FB85EEA7D94BD745E62AAC0 /* SettingsView.swift in Sources */,
+				B7E25EE197A16EE1A77970EF /* Shell.swift in Sources */,
+				9466ED6C81F3BD04C0E7EF19 /* VideoWallpaperWindow.swift in Sources */,
+				57D90A60D16B16926AF39E4F /* WallpaperEngine.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5AA66A58224593D932CBDF05 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D205659A1FFA3C5E507E020C /* LiveDeskSaverView.swift in Sources */,
+				1D26C4F8E1C47D84ED0084C1 /* SaverConfig.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		99BCCC4BDAAE9B8B979E6531 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DDA740E1889D4590DF0B5B5A /* LiveDeskTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2AC49459AF011B9AA1F1EF36 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EFCB37B9F297AE2CF909FF57 /* LiveDesk */;
+			targetProxy = 6805BD0470249DBFD89DE2D4 /* PBXContainerItemProxy */;
+		};
+		2E6DA33F480D89916072FCC6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 492888E744D5942C0367DBF6 /* LiveDeskSaver */;
+			targetProxy = 69CC23437FE9EFB1ABBC1B64 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		14430484B5B2BF66925E3D8E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = LiveDeskSaver/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bestcarly.LiveDesk.Saver;
+				PRODUCT_NAME = LiveDeskSaver;
+				SDKROOT = macosx;
+				WRAPPER_EXTENSION = saver;
+			};
+			name = Debug;
+		};
+		3F056737C42EAC15FCF3E23D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = LiveDesk/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bestcarly.LiveDesk;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		72B4BE8F0C50218E71409808 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = LiveDesk/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bestcarly.LiveDesk;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		786A468C5C997FB98EC31203 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		848C7D222BC77601B69522A4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bestcarly.LiveDeskTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LiveDesk.app/Contents/MacOS/LiveDesk";
+			};
+			name = Release;
+		};
+		B0EEAC84F28844F7B6C08EE0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bestcarly.LiveDeskTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LiveDesk.app/Contents/MacOS/LiveDesk";
+			};
+			name = Debug;
+		};
+		B26165BEB200A8563C287E97 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F22F8DF62AFCAE7D5ADB93E2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = LiveDeskSaver/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bestcarly.LiveDesk.Saver;
+				PRODUCT_NAME = LiveDeskSaver;
+				SDKROOT = macosx;
+				WRAPPER_EXTENSION = saver;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4E893B8ADC4745464D93E3C6 /* Build configuration list for PBXNativeTarget "LiveDesk" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3F056737C42EAC15FCF3E23D /* Debug */,
+				72B4BE8F0C50218E71409808 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		828CCC3B73C0C3092AC439A5 /* Build configuration list for PBXNativeTarget "LiveDeskSaver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				14430484B5B2BF66925E3D8E /* Debug */,
+				F22F8DF62AFCAE7D5ADB93E2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A34001031AF79AA9D43B18B7 /* Build configuration list for PBXProject "LiveDesk" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B26165BEB200A8563C287E97 /* Debug */,
+				786A468C5C997FB98EC31203 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AABDBE4EE33624FDEE9DCA72 /* Build configuration list for PBXNativeTarget "LiveDeskTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B0EEAC84F28844F7B6C08EE0 /* Debug */,
+				848C7D222BC77601B69522A4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 5200BD75DFDED00722913267 /* Project object */;
+}

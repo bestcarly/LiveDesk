@@ -20,6 +20,8 @@ final class ScreenSaverService: ObservableObject {
     @Published private(set) var needsUpdate = false
     @Published private(set) var hasPendingChanges = false
     @Published private(set) var storeDirectory: URL?
+    /// Whether LiveDesk is the saver chosen in System Settings; nil when that cannot be told.
+    @Published private(set) var isSelectedInSystem: Bool?
     @Published var lastError: String?
 
     private let library: LibraryStore
@@ -62,6 +64,7 @@ final class ScreenSaverService: ObservableObject {
         let bundledBuild = Self.bundledURL.flatMap { Bundle(url: $0) }?
             .object(forInfoDictionaryKey: "CFBundleVersion") as? String
         needsUpdate = isInstalled && bundledBuild != nil && installedBuild != bundledBuild
+        isSelectedInSystem = isInstalled ? Self.readSystemSelection() : nil
     }
 
     /// Installs the saver if needed and publishes the playlist to it.
@@ -69,7 +72,6 @@ final class ScreenSaverService: ObservableObject {
         do {
             if !isInstalled || needsUpdate { try install() }
             try publish()
-            selectAsCurrentSaver()
             hasPendingChanges = false
             lastError = nil
         } catch {
@@ -80,7 +82,7 @@ final class ScreenSaverService: ObservableObject {
 
     func uninstall() {
         try? FileManager.default.removeItem(at: Self.installedURL)
-        for directory in [SaverStore.containerDirectory, SaverStore.sharedDirectory] {
+        for directory in SaverStore.candidates {
             try? FileManager.default.removeItem(at: directory)
         }
         storeDirectory = nil
@@ -91,8 +93,17 @@ final class ScreenSaverService: ObservableObject {
         NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Library/CoreServices/ScreenSaverEngine.app"))
     }
 
+    /// macOS 26 moved the screen saver picker into the Wallpaper pane ("屏幕保护程序…" button);
+    /// the old pane identifier only opens "通用" there.
+    static var saverSettingsLiveInWallpaperPane: Bool {
+        if #available(macOS 26, *) { return true }
+        return false
+    }
+
     func openScreenSaverSettings() {
-        open("x-apple.systempreferences:com.apple.ScreenSaver-Settings.extension")
+        open(Self.saverSettingsLiveInWallpaperPane
+            ? "x-apple.systempreferences:com.apple.Wallpaper-Settings.extension"
+            : "x-apple.systempreferences:com.apple.ScreenSaver-Settings.extension")
     }
 
     func openLockScreenSettings() {
@@ -123,10 +134,14 @@ final class ScreenSaverService: ObservableObject {
         config.videos = items.map(\.fileName)
 
         var failure: Error?
-        for directory in [SaverStore.containerDirectory, SaverStore.sharedDirectory] {
+        for directory in SaverStore.candidates {
             do {
                 try write(config, items: items, to: directory)
                 storeDirectory = directory
+                // The saver uses the newest config it finds, so leave only one behind.
+                for other in SaverStore.candidates where other != directory {
+                    try? FileManager.default.removeItem(at: other)
+                }
                 return
             } catch {
                 failure = error
@@ -157,14 +172,43 @@ final class ScreenSaverService: ObservableObject {
         try data.write(to: directory.appendingPathComponent(SaverConfig.fileName), options: .atomic)
     }
 
-    /// Best effort: newer macOS versions may ignore this key, in which case the user picks
-    /// "LiveDesk" once in System Settings.
-    private func selectAsCurrentSaver() {
-        _ = try? Shell.run("/usr/bin/defaults", [
-            "-currentHost", "write", "com.apple.screensaver", "moduleDict", "-dict",
-            "moduleName", "-string", Self.moduleName,
-            "path", "-string", Self.installedURL.path,
-            "type", "-int", "0",
-        ])
+    /// The selected saver cannot be changed programmatically on macOS 14+: the
+    /// `com.apple.screensaver` `moduleDict` default is ignored and the choice lives in the
+    /// wallpaper agent's private store. That store is only read here, to tell the user whether
+    /// the one-time selection in System Settings is still needed.
+    private static func readSystemSelection() -> Bool? {
+        let index = SaverStore.realHome.appendingPathComponent(
+            "Library/Application Support/com.apple.wallpaper/Store/Index.plist")
+        guard let data = try? Data(contentsOf: index),
+              let root = try? PropertyListSerialization.propertyList(from: data, format: nil)
+                as? [String: Any]
+        else { return nil }
+
+        var scopes: [[String: Any]] = []
+        if let all = root["AllSpacesAndDisplays"] as? [String: Any] { scopes.append(all) }
+        if let displays = root["Displays"] as? [String: Any] {
+            scopes += displays.values.compactMap { $0 as? [String: Any] }
+        }
+        var sawChoice = false
+        for scope in scopes {
+            guard let idle = scope["Idle"] as? [String: Any],
+                  let content = idle["Content"] as? [String: Any],
+                  let choices = content["Choices"] as? [[String: Any]]
+            else { continue }
+            for choice in choices {
+                sawChoice = true
+                guard let raw = choice["Configuration"] as? Data,
+                      let configuration = try? PropertyListSerialization.propertyList(
+                        from: raw, format: nil) as? [String: Any],
+                      let module = configuration["module"] as? [String: Any],
+                      let relative = module["relative"] as? String,
+                      let url = URL(string: relative)
+                else { continue }
+                if url.standardizedFileURL.path == installedURL.standardizedFileURL.path {
+                    return true
+                }
+            }
+        }
+        return sawChoice ? false : nil
     }
 }

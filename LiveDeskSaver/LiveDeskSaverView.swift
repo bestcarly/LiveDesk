@@ -1,8 +1,85 @@
 import AVFoundation
 import ScreenSaver
+import os
+
+private let log = Logger(subsystem: "com.bestcarly.LiveDesk", category: "Saver")
+
+/// Process-wide view of whether the system is really showing the screen saver.
+///
+/// On macOS 14+ the `legacyScreenSaver` host keeps every view it ever created alive, restarts
+/// all of them whenever it creates a new one, does not reliably call `stopAnimation()` and
+/// reports `isPreview == false` for the System Settings preview. The view therefore cannot
+/// trust its own lifecycle and derives what to do from the signals below instead.
+private enum SaverSession {
+    static let changed = Notification.Name("LiveDeskSaverSessionChanged")
+    private static let settingsBundleID = "com.apple.systempreferences"
+    private static let engineBundleID = "com.apple.ScreenSaver.Engine"
+
+    /// `didstart` was received and no `willstop` since.
+    private static var started = false
+    /// `willstop` was received; the lock state is ignored until the screen has been unlocked,
+    /// so the video does not restart behind the password prompt.
+    private static var dismissed = false
+    private static var installed = false
+    /// Creation time of the newest view. Older views are leftovers of earlier presentations.
+    static var newestCreation = Date.distantPast
+    static weak var audioOwner: LiveDeskSaverView?
+
+    static func install() {
+        guard !installed else { return }
+        installed = true
+        let center = DistributedNotificationCenter.default()
+        center.addObserver(
+            forName: Notification.Name("com.apple.screensaver.didstart"), object: nil, queue: .main
+        ) { _ in
+            started = true
+            dismissed = false
+            NotificationCenter.default.post(name: changed, object: nil)
+        }
+        for name in ["com.apple.screensaver.willstop", "com.apple.screensaver.didstop"] {
+            center.addObserver(forName: Notification.Name(name), object: nil, queue: .main) { _ in
+                started = false
+                dismissed = true
+                NotificationCenter.default.post(name: changed, object: nil)
+            }
+        }
+    }
+
+    /// True while the saver is on screen. The host is often launched after `didstart` was
+    /// posted, so the notification alone is not enough: the session is also reported as locked
+    /// for as long as the saver runs (even when no password is required), and a manual start
+    /// runs ScreenSaverEngine.
+    static var isShowing: Bool {
+        if started { return true }
+        let locked = screenIsLocked
+        let engine = isRunning(engineBundleID)
+        if dismissed {
+            if locked || engine { return false }
+            dismissed = false
+        }
+        return locked || engine
+    }
+
+    /// True while System Settings is frontmost, i.e. its preview may be visible.
+    static var settingsIsFront: Bool {
+        NSRunningApplication.runningApplications(withBundleIdentifier: settingsBundleID)
+            .contains { $0.isActive }
+    }
+
+    private static var screenIsLocked: Bool {
+        guard let session = CGSessionCopyCurrentDictionary() as? [String: Any] else { return false }
+        return session["CGSSessionScreenIsLocked"] as? Bool ?? false
+    }
+
+    private static func isRunning(_ bundleID: String) -> Bool {
+        !NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty
+    }
+}
 
 @objc(LiveDeskSaverView)
 final class LiveDeskSaverView: ScreenSaverView {
+    private enum Mode: String { case saver, settings, idle }
+
     private let playerLayer = AVPlayerLayer()
     private let messageLayer = CATextLayer()
     private let clockLayer = CATextLayer()
@@ -12,6 +89,11 @@ final class LiveDeskSaverView: ScreenSaverView {
     private var index = 0
     private var config = SaverConfig()
     private var observers: [NSObjectProtocol] = []
+    private var itemEndObserver: NSObjectProtocol?
+    private var timer: Timer?
+    private var mode = Mode.idle
+    private var idleTicks = 0
+    private let created = Date()
     private let clockFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
@@ -29,10 +111,9 @@ final class LiveDeskSaverView: ScreenSaverView {
     }
 
     deinit {
-        observers.forEach {
-            NotificationCenter.default.removeObserver($0)
-            DistributedNotificationCenter.default().removeObserver($0)
-        }
+        timer?.invalidate()
+        observers.forEach { NotificationCenter.default.removeObserver($0) }
+        if let itemEndObserver { NotificationCenter.default.removeObserver(itemEndObserver) }
     }
 
     override var hasConfigureSheet: Bool { false }
@@ -61,31 +142,84 @@ final class LiveDeskSaverView: ScreenSaverView {
         clockLayer.shadowRadius = 8
         clockLayer.shadowOffset = .zero
 
-        loadContent()
-
-        // The host keeps instances alive after the saver is dismissed on macOS 14+, and does not
-        // reliably call stopAnimation(), so playback has to be stopped from this notification.
-        let willStop = DistributedNotificationCenter.default().addObserver(
-            forName: Notification.Name("com.apple.screensaver.willstop"), object: nil, queue: .main
+        SaverSession.install()
+        SaverSession.newestCreation = created
+        observers.append(NotificationCenter.default.addObserver(
+            forName: SaverSession.changed, object: nil, queue: .main
         ) { [weak self] _ in
-            self?.tearDown()
+            self?.evaluate()
+        })
+        let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.evaluate() }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+        // Also retires the views of earlier presentations right away.
+        NotificationCenter.default.post(name: SaverSession.changed, object: nil)
+    }
+
+    /// Views created within this window of the newest one belong to the same presentation
+    /// (one view per display).
+    private var isCurrent: Bool {
+        created >= SaverSession.newestCreation.addingTimeInterval(-3)
+    }
+
+    private func evaluate() {
+        let visible = isCurrent && min(bounds.width, bounds.height) >= 32
+        let next: Mode
+        if !visible {
+            next = .idle
+        } else if SaverSession.isShowing {
+            next = .saver
+        } else if SaverSession.settingsIsFront {
+            next = .settings
+        } else {
+            next = .idle
         }
-        observers.append(willStop)
+        if next != mode {
+            log.info("mode \(self.mode.rawValue, privacy: .public) -> \(next.rawValue, privacy: .public)")
+            mode = next
+        }
+
+        guard mode != .idle else {
+            // Dismissed, or a preview whose window is gone: stop decoding and release the audio.
+            player?.pause()
+            idleTicks += 1
+            if idleTicks >= 3 || !isCurrent { tearDown() }
+            return
+        }
+        idleTicks = 0
+        if player == nil { loadContent() }
+        guard let player else { return }
+
+        // Sound only while the saver itself is on screen, and from one display only.
+        var audible = mode == .saver && !config.muted
+        if audible {
+            if let owner = SaverSession.audioOwner, owner !== self, owner.mode == .saver {
+                audible = false
+            } else {
+                SaverSession.audioOwner = self
+            }
+        }
+        if player.isMuted == audible { player.isMuted = !audible }
+        if player.rate == 0 { player.play() }
     }
 
     private func loadContent() {
+        playlist = []
+        index = 0
         if let stored = SaverStore.load() {
             config = stored.config
             playlist = SaverStore.mediaURLs(for: stored.config, in: stored.directory)
             if config.shuffle { playlist.shuffle() }
         }
+        clockLayer.isHidden = !config.showClock
         guard !playlist.isEmpty else {
             showMessage("尚未选择视频\n请打开 LiveDesk，在“屏幕保护”中添加视频")
             return
         }
+        messageLayer.isHidden = true
 
         let player = AVQueuePlayer()
-        player.isMuted = config.muted || isPreview
+        player.isMuted = true
         player.volume = Float(config.volume)
         player.preventsDisplaySleepDuringVideoPlayback = false
         player.allowsExternalPlayback = false
@@ -98,16 +232,14 @@ final class LiveDeskSaverView: ScreenSaverView {
         } else {
             player.actionAtItemEnd = .pause
             player.replaceCurrentItem(with: AVPlayerItem(url: playlist[0]))
-            let ended = NotificationCenter.default.addObserver(
+            itemEndObserver = NotificationCenter.default.addObserver(
                 forName: .AVPlayerItemDidPlayToEndTime, object: nil, queue: .main
             ) { [weak self] note in
                 guard let self, let item = note.object as? AVPlayerItem,
                       item === self.player?.currentItem else { return }
                 self.advance()
             }
-            observers.append(ended)
         }
-        clockLayer.isHidden = !config.showClock
     }
 
     private func advance() {
@@ -118,6 +250,9 @@ final class LiveDeskSaverView: ScreenSaverView {
     }
 
     private func tearDown() {
+        guard player != nil else { return }
+        if let itemEndObserver { NotificationCenter.default.removeObserver(itemEndObserver) }
+        itemEndObserver = nil
         player?.pause()
         player?.removeAllItems()
         looper = nil
@@ -148,7 +283,7 @@ final class LiveDeskSaverView: ScreenSaverView {
 
     override func startAnimation() {
         super.startAnimation()
-        player?.play()
+        evaluate()
     }
 
     override func stopAnimation() {

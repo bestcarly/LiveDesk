@@ -37,14 +37,16 @@ struct SaverConfig: Codable, Equatable {
     var showClock = false
 }
 
-/// The screen saver runs inside Apple's sandboxed `legacyScreenSaver` host, so it cannot read the
-/// app's own files. Both sides agree on a short list of directories instead.
+/// The saver runs inside Apple's sandboxed `legacyScreenSaver` host. Verified on macOS 26: the
+/// host may read anywhere in the user's home (its sandbox has a read-only exception for `/`),
+/// while the app writing into the host's container triggers the "access data from other apps"
+/// privacy prompt. So the app publishes into its own Application Support folder and the saver
+/// reads it from there; `/Users/Shared` is only a fallback.
 enum SaverStore {
     static let mediaFolder = "Media"
     private static let relativePath = "Library/Application Support/LiveDesk/ScreenSaver"
-    private static let hostContainer =
-        "Library/Containers/com.apple.ScreenSaver.Engine.legacyScreenSaver/Data"
 
+    /// The user's real home. `NSHomeDirectory()` points into the container inside the host.
     static var realHome: URL {
         if let pw = getpwuid(getuid()), let dir = pw.pointee.pw_dir {
             return URL(fileURLWithPath: String(cString: dir), isDirectory: true)
@@ -52,26 +54,18 @@ enum SaverStore {
         return URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)
     }
 
-    static var containerDirectory: URL {
-        realHome.appendingPathComponent(hostContainer).appendingPathComponent(relativePath)
+    static var primaryDirectory: URL {
+        realHome.appendingPathComponent(relativePath, isDirectory: true)
     }
 
     static var sharedDirectory: URL {
         URL(fileURLWithPath: "/Users/Shared/LiveDesk/ScreenSaver", isDirectory: true)
     }
 
-    static var candidates: [URL] {
-        let all = [
-            URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true).appendingPathComponent(relativePath),
-            containerDirectory,
-            sharedDirectory,
-            realHome.appendingPathComponent(relativePath),
-        ]
-        var seen = Set<String>()
-        return all.filter { seen.insert($0.standardizedFileURL.path).inserted }
-    }
+    /// Directories the app publishes to, in order of preference.
+    static var candidates: [URL] { [primaryDirectory, sharedDirectory] }
 
-    /// Newest readable config among the candidates, with the directory it was found in.
+    /// Returns the most recently published config together with the directory it lives in.
     static func load() -> (config: SaverConfig, directory: URL)? {
         var best: (config: SaverConfig, directory: URL, date: Date)?
         for directory in candidates {

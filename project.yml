@@ -22,7 +22,8 @@ targets:
       - Shared
     dependencies:
       - target: LiveDeskSaver
-        embed: false
+        embed: true
+        codeSign: true
         copy:
           destination: resources
     info:
@@ -49,6 +50,8 @@ targets:
       path: LiveDeskSaver/Info.plist
       properties:
         CFBundleDisplayName: LiveDesk
+        CFBundleName: LiveDesk
+        CFBundleExecutable: $(EXECUTABLE_NAME)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSPrincipalClass: LiveDeskSaverView

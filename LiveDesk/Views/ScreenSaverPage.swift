@@ -9,6 +9,14 @@ struct ScreenSaverPage: View {
                 LabeledContent("屏保组件") {
                     Text(statusText).foregroundStyle(screenSaver.isInstalled ? .primary : .secondary)
                 }
+                if screenSaver.isInstalled, let selected = screenSaver.isSelectedInSystem {
+                    LabeledContent("系统屏保") {
+                        Label(
+                            selected ? "已选用 LiveDesk" : "尚未选用 LiveDesk",
+                            systemImage: selected ? "checkmark.circle.fill" : "exclamationmark.circle")
+                            .foregroundStyle(selected ? .green : .orange)
+                    }
+                }
                 if let error = screenSaver.lastError {
                     Label(error, systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.red)
@@ -28,7 +36,7 @@ struct ScreenSaverPage: View {
             } header: {
                 Text("状态")
             } footer: {
-                Text("首次应用后，请在“系统设置 › 屏幕保护程序”中选中 “LiveDesk”。之后修改播放列表只需再次点击应用。")
+                Text("首次应用后，请在“\(selectionPath)”中选中 “LiveDesk”（macOS 不允许应用代为选择）。之后修改播放列表只需再次点击应用。")
             }
 
             Section("播放列表") {
@@ -77,12 +85,21 @@ struct ScreenSaverPage: View {
         }
         .formStyle(.grouped)
         .onAppear { screenSaver.refreshStatus() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            screenSaver.refreshStatus()
+        }
     }
 
     private var statusText: String {
         if !screenSaver.isInstalled { return "未安装" }
         if screenSaver.needsUpdate { return "有新版本，点击应用以更新" }
         return screenSaver.hasPendingChanges ? "已安装，有未应用的更改" : "已安装"
+    }
+
+    private var selectionPath: String {
+        ScreenSaverService.saverSettingsLiveInWallpaperPane
+            ? "系统设置 › 墙纸 › 屏幕保护程序…"
+            : "系统设置 › 屏幕保护程序"
     }
 
     private var applyTitle: String {
