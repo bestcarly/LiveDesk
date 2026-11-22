@@ -44,6 +44,9 @@ final class WallpaperEngine: ObservableObject {
         for id in displayIDs ?? displays.map(\.id) {
             assignments[id] = WallpaperAssignment(
                 itemID: item.id, scaling: scaling ?? assignments[id]?.scaling ?? .fill)
+            // The system wallpaper is per Space and the user can change it elsewhere, so an
+            // explicit apply always sets it again.
+            appliedStills[id] = nil
         }
         save()
         reconcile()
