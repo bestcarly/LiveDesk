@@ -213,25 +213,6 @@ private struct LibraryHint: View {
     }
 }
 
-/// Applies a media item and tells the user what happened and what to do next.
-@MainActor
-struct MediaCommands {
-    let wallpaper: WallpaperEngine
-    let screenSaver: ScreenSaverService
-    let navigator: AppNavigator
-
-    func setWallpaper(_ item: MediaItem, on display: DisplayInfo? = nil) {
-        wallpaper.apply(item, to: display.map { [$0.id] })
-        navigator.show(.wallpaperApplied(item, on: display?.name))
-    }
-
-    func togglePlaylist(_ item: MediaItem) {
-        screenSaver.toggle(item)
-        navigator.show(.playlistChanged(
-            added: screenSaver.contains(item.id), needsApply: screenSaver.hasPendingChanges))
-    }
-}
-
 private struct Badge: View {
     let symbol: String
     let help: String
@@ -253,10 +234,11 @@ struct MediaActions: View {
     @EnvironmentObject private var library: LibraryStore
     @EnvironmentObject private var wallpaper: WallpaperEngine
     @EnvironmentObject private var screenSaver: ScreenSaverService
+    @EnvironmentObject private var aerial: AerialLockScreenService
     @EnvironmentObject private var navigator: AppNavigator
 
     private var commands: MediaCommands {
-        MediaCommands(wallpaper: wallpaper, screenSaver: screenSaver, navigator: navigator)
+        MediaCommands(wallpaper: wallpaper, screenSaver: screenSaver, aerial: aerial, navigator: navigator)
     }
 
     var body: some View {
@@ -272,6 +254,7 @@ struct MediaActions: View {
             Button(screenSaver.contains(item.id) ? "从屏保播放列表移除" : "加入屏保播放列表") {
                 commands.togglePlaylist(item)
             }
+            Button("设为锁屏视频") { Task { await commands.setLockScreenVideo(item) } }
         }
         Divider()
         Button(item.isFavorite ? "取消收藏" : "收藏") { library.toggleFavorite(item.id) }
@@ -288,11 +271,12 @@ struct MediaInspector: View {
     @EnvironmentObject private var library: LibraryStore
     @EnvironmentObject private var wallpaper: WallpaperEngine
     @EnvironmentObject private var screenSaver: ScreenSaverService
+    @EnvironmentObject private var aerial: AerialLockScreenService
     @EnvironmentObject private var navigator: AppNavigator
     @State private var title = ""
 
     private var commands: MediaCommands {
-        MediaCommands(wallpaper: wallpaper, screenSaver: screenSaver, navigator: navigator)
+        MediaCommands(wallpaper: wallpaper, screenSaver: screenSaver, aerial: aerial, navigator: navigator)
     }
 
     private var wallpaperNote: String {
@@ -359,8 +343,17 @@ struct MediaInspector: View {
                     }
                     .controlSize(.large)
                     note("更改播放列表后，到“屏幕保护”页点击应用才会生效。")
+
+                    Button {
+                        Task { await commands.setLockScreenVideo(item) }
+                    } label: {
+                        Label("设为锁屏视频", systemImage: "lock.display").frame(maxWidth: .infinity)
+                    }
+                    .controlSize(.large)
+                    .disabled(aerial.isWorking)
+                    note("替换锁屏界面播放的视频，需要转码，稍等片刻；不影响桌面壁纸和屏保。")
                 } else {
-                    note("只有视频可以加入屏保播放列表。")
+                    note("只有视频可以用作屏保和锁屏视频。")
                 }
 
                 HStack {

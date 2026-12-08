@@ -11,6 +11,10 @@ final class AppEnvironment {
     let aerial = AerialLockScreenService()
     let navigator = AppNavigator()
 
+    var commands: MediaCommands {
+        MediaCommands(wallpaper: wallpaper, screenSaver: screenSaver, aerial: aerial, navigator: navigator)
+    }
+
     private init() {
         wallpaper = WallpaperEngine(library: library, settings: settings, aerial: aerial)
         screenSaver = ScreenSaverService(library: library)
@@ -18,9 +22,14 @@ final class AppEnvironment {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var services: FinderServices?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Wallpapers must come up at login even when no window is opened.
-        _ = AppEnvironment.shared
+        let services = FinderServices(env: AppEnvironment.shared)
+        self.services = services
+        NSApp.servicesProvider = services
+        NSUpdateDynamicServices()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }

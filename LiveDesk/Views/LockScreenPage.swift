@@ -124,6 +124,7 @@ struct LockScreenPage: View {
         .onChange(of: aerial.replaced?.id) { _, id in
             if let id { assetID = id }
         }
+        .onChange(of: navigator.lockScreenCandidate) { takeCandidate() }
     }
 
     private var selectedAsset: AerialAsset? {
@@ -143,5 +144,12 @@ struct LockScreenPage: View {
             assetID = asset.id
             if videoID == nil { videoID = aerial.videoID(in: asset) }
         }
+        takeCandidate()
+    }
+
+    private func takeCandidate() {
+        guard let candidate = navigator.lockScreenCandidate else { return }
+        videoID = candidate
+        navigator.lockScreenCandidate = nil
     }
 }

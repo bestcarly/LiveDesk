@@ -44,6 +44,17 @@ final class LiveDeskTests: XCTestCase {
         XCTAssertEqual(LibraryStore().items.map(\.id), [item.id])
     }
 
+    func testImportReusesAFileThatIsAlreadyInTheLibrary() async throws {
+        let source = try makePNG(named: "sky.png")
+        let store = LibraryStore()
+        let first = await store.importReusingExisting([source, root.appendingPathComponent("notes.txt")])
+        let second = await store.importReusingExisting([source])
+
+        XCTAssertEqual(first.count, 1)
+        XCTAssertEqual(second.map(\.id), first.map(\.id))
+        XCTAssertEqual(store.items.count, 1)
+    }
+
     func testRemoveDeletesFile() async throws {
         let store = LibraryStore()
         await store.importFiles([try makePNG(named: "a.png")])
@@ -104,6 +115,18 @@ final class LiveDeskTests: XCTestCase {
         let image = MediaItem(id: UUID(), title: "i", kind: .image, fileName: "i.png", addedAt: Date())
         XCTAssertTrue(AppNotice.wallpaperApplied(video).message.contains("动态壁纸"))
         XCTAssertTrue(AppNotice.wallpaperApplied(image, on: "外接屏").message.contains("“外接屏”的图片壁纸"))
+    }
+
+    func testQuickActionNoticesAskForAttentionOnlyWhenAStepIsLeft() {
+        XCTAssertFalse(AppNotice.screenSaverSet(count: 1, error: nil, isSelected: true).isProblem)
+        XCTAssertFalse(AppNotice.screenSaverSet(count: 1, error: nil, isSelected: nil).isProblem)
+        XCTAssertEqual(AppNotice.screenSaverSet(count: 2, error: nil, isSelected: false).destination, .screenSaver)
+        XCTAssertTrue(AppNotice.screenSaverSet(count: 1, error: "x", isSelected: true).isProblem)
+
+        XCTAssertFalse(AppNotice.lockScreenVideoSet(error: nil, carrier: "Dubai", isSelected: true).isProblem)
+        let pending = AppNotice.lockScreenVideoSet(error: nil, carrier: "Dubai", isSelected: false)
+        XCTAssertTrue(pending.isProblem)
+        XCTAssertTrue(pending.message.contains("Dubai"))
     }
 
     func testAerialSelectionIsFoundOnlyAmongDesktopChoices() throws {

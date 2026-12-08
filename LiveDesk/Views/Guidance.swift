@@ -5,6 +5,8 @@ struct AppNotice: Equatable {
     var message: String
     var actionTitle: String?
     var destination: SidebarSection?
+    /// Something still needs the user's attention, as opposed to a plain confirmation.
+    var isProblem = false
 
     static func wallpaperApplied(_ item: MediaItem, on displayName: String? = nil) -> AppNotice {
         let target = displayName.map { "“\($0)”的" } ?? ""
@@ -21,6 +23,34 @@ struct AppNotice: Equatable {
             message: change + "到“屏幕保护”页点击应用后才会生效。",
             actionTitle: "前往屏幕保护", destination: .screenSaver)
     }
+
+    static func screenSaverSet(count: Int, error: String?, isSelected: Bool?) -> AppNotice {
+        if let error {
+            return AppNotice(
+                message: "屏保设置失败：\(error)", actionTitle: "前往屏幕保护", destination: .screenSaver,
+                isProblem: true)
+        }
+        let done = count > 1 ? "已把 \(count) 个视频设为屏保。" : "已设为屏保。"
+        guard isSelected == false else { return AppNotice(message: done) }
+        return AppNotice(
+            message: done + "还需要在系统设置中选中 “LiveDesk” 屏保才会播放。",
+            actionTitle: "前往屏幕保护", destination: .screenSaver, isProblem: true)
+    }
+
+    static let lockScreenNeedsSetup = AppNotice(
+        message: "锁屏视频需要先选一个系统动态墙纸作为载体。视频已在下方选好，请完成这里的步骤。", isProblem: true)
+
+    static func lockScreenVideoSet(error: String?, carrier: String, isSelected: Bool?) -> AppNotice {
+        if let error {
+            return AppNotice(
+                message: "锁屏视频设置失败：\(error)", actionTitle: "前往锁屏", destination: .lockScreen,
+                isProblem: true)
+        }
+        guard isSelected == false else { return AppNotice(message: "已设为锁屏视频。") }
+        return AppNotice(
+            message: "已设为锁屏视频。还需要在系统设置中把“\(carrier)”选为墙纸，锁屏才会播放。",
+            actionTitle: "前往锁屏", destination: .lockScreen, isProblem: true)
+    }
 }
 
 @MainActor
@@ -32,6 +62,8 @@ final class AppNavigator: ObservableObject {
         didSet { if !isWelcomeShown { defaults.set(true, forKey: Self.welcomeSeenKey) } }
     }
     @Published private(set) var notice: AppNotice?
+    /// A video picked elsewhere for the lock screen page to preselect.
+    @Published var lockScreenCandidate: UUID?
 
     private let defaults: UserDefaults
     private var dismissal: Task<Void, Never>?
@@ -67,7 +99,8 @@ struct NoticeBanner: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+            Image(systemName: notice.isProblem ? "exclamationmark.circle.fill" : "checkmark.circle.fill")
+                .foregroundStyle(notice.isProblem ? .orange : .green)
             Text(notice.message)
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)

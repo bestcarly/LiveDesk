@@ -35,6 +35,25 @@ targets:
         LSApplicationCategoryType: public.app-category.utilities
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
         NSHumanReadableCopyright: ""
+        NSServices:
+          - NSMenuItem:
+              default: 用 LiveDesk 设为桌面壁纸
+            NSMessage: setWallpaper
+            NSPortName: LiveDesk
+            NSRequiredContext: {}
+            NSSendFileTypes: [public.image, public.movie]
+          - NSMenuItem:
+              default: 用 LiveDesk 设为屏保
+            NSMessage: setScreenSaver
+            NSPortName: LiveDesk
+            NSRequiredContext: {}
+            NSSendFileTypes: [public.movie]
+          - NSMenuItem:
+              default: 用 LiveDesk 设为锁屏视频
+            NSMessage: setLockScreenVideo
+            NSPortName: LiveDesk
+            NSRequiredContext: {}
+            NSSendFileTypes: [public.movie]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bestcarly.LiveDesk

@@ -58,6 +58,27 @@ final class LibraryStore: ObservableObject {
         return skipped
     }
 
+    /// Imports the files and returns their items. A file that is already in the library (same
+    /// name, kind and size) is not copied again, so repeating a Finder action leaves no duplicates.
+    func importReusingExisting(_ urls: [URL]) async -> [MediaItem] {
+        var result: [MediaItem] = []
+        for url in urls {
+            guard let kind = MediaProbe.kind(of: url) else { continue }
+            let title = url.deletingPathExtension().lastPathComponent
+            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize
+            if let existing = items.first(where: {
+                $0.kind == kind && $0.title == title && size.map(Int64.init) == $0.fileSize
+            }) {
+                result.append(existing)
+                continue
+            }
+            let known = Set(items.map(\.id))
+            await importFiles([url])
+            if let added = items.first(where: { !known.contains($0.id) }) { result.append(added) }
+        }
+        return result
+    }
+
     func remove(_ id: UUID) {
         guard let item = item(id) else { return }
         try? FileManager.default.removeItem(at: item.fileURL)

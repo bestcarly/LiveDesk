@@ -15,6 +15,7 @@
 		1913BF4BB56C3E4A13109ECF /* AerialVideoEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05D5056832C12A91A5C9177 /* AerialVideoEncoder.swift */; };
 		1D26C4F8E1C47D84ED0084C1 /* SaverConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B096EDA795B75E4782674DFE /* SaverConfig.swift */; };
 		24F3EE1C72011961EDE2B680 /* thumbnail.png in Resources */ = {isa = PBXBuildFile; fileRef = 5AEECB1DA8E97B7B3638D856 /* thumbnail.png */; };
+		E93B7D15C2A8406F9D1E3B74 /* QuickActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C8E2A7F1B6D4093E7A51C8E /* QuickActions.swift */; };
 		3601E78DF133CDE5EFD3CA4A /* ScreenSaverService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92B35CD1A87739CF11100BB5 /* ScreenSaverService.swift */; };
 		57D90A60D16B16926AF39E4F /* WallpaperEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89EB4E71A1D3BBEF255B2D4A /* WallpaperEngine.swift */; };
 		7255733F9D476A13D7260C16 /* LiveDeskApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F496B437576B5243142D7F4 /* LiveDeskApp.swift */; };
@@ -84,6 +85,7 @@
 		6C4AC279741E1C32D894B082 /* AerialLockScreenService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AerialLockScreenService.swift; sourceTree = "<group>"; };
 		79C958B362DA7570C9448D55 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		89EB4E71A1D3BBEF255B2D4A /* WallpaperEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperEngine.swift; sourceTree = "<group>"; };
+		5C8E2A7F1B6D4093E7A51C8E /* QuickActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickActions.swift; sourceTree = "<group>"; };
 		92B35CD1A87739CF11100BB5 /* ScreenSaverService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenSaverService.swift; sourceTree = "<group>"; };
 		953D5479B1A97147AEDF7B3C /* LockScreenPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenPage.swift; sourceTree = "<group>"; };
 		9F8DD1F546AA4E4BF4724361 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -129,6 +131,7 @@
 				56E1252E85BA351977D98BCF /* DisplayInfo.swift */,
 				E1B6BB9280667803BB1A7731 /* LibraryStore.swift */,
 				A26940C0C18FFEAC914718DD /* MediaProbe.swift */,
+				5C8E2A7F1B6D4093E7A51C8E /* QuickActions.swift */,
 				92B35CD1A87739CF11100BB5 /* ScreenSaverService.swift */,
 				1E20CD4AB6599F4BD9F41838 /* Shell.swift */,
 				1C14ECDA3C21EC8274CA3BEF /* WallpaperWindow.swift */,
@@ -360,6 +363,7 @@
 				99D8B6E78C125D6639F4E9E7 /* MediaItem.swift in Sources */,
 				88E4544D81A215B6BDE06285 /* MediaProbe.swift in Sources */,
 				18EF207460CA2466562AFA64 /* SaverConfig.swift in Sources */,
+				E93B7D15C2A8406F9D1E3B74 /* QuickActions.swift in Sources */,
 				952A16648BE382FD7CADCAF2 /* ScreenSaverPage.swift in Sources */,
 				3601E78DF133CDE5EFD3CA4A /* ScreenSaverService.swift in Sources */,
 				9FB85EEA7D94BD745E62AAC0 /* SettingsView.swift in Sources */,

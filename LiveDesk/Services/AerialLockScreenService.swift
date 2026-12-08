@@ -215,7 +215,10 @@ final class AerialLockScreenService: ObservableObject {
         return "/usr/bin/perl -e \(Shell.quote(program)) \(Shell.quote(source.path)) \(Shell.quote(destination.path)) \(owner)"
     }
 
-    private static let reloadCommand = "(/usr/bin/killall WallpaperAerialsExtension 2>/dev/null; true)"
+    /// Makes the system pick up the new file. The agent has to go as well: it does not reconnect
+    /// to an extension that was killed while its aerial is the current wallpaper, and shows a
+    /// black screen instead. launchd restarts the agent, which starts the extension again.
+    private static let reloadCommand = "(/usr/bin/killall WallpaperAerialsExtension WallpaperAgent 2>/dev/null; true)"
 
     private static func backupURL(for id: String) -> URL {
         AppPaths.aerialBackups.appendingPathComponent("\(id).mov")
