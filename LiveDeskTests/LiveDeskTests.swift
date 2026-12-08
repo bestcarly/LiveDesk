@@ -73,6 +73,60 @@ final class LiveDeskTests: XCTestCase {
         XCTAssertEqual(Shell.quote("/a b/it's.mov"), "'/a b/it'\\''s.mov'")
     }
 
+    func testWelcomeIsShownUntilDismissedOnce() throws {
+        let suite = "LiveDeskTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let first = AppNavigator(defaults: defaults)
+        XCTAssertTrue(first.isWelcomeShown)
+        XCTAssertTrue(AppNavigator(defaults: defaults).isWelcomeShown)
+
+        first.isWelcomeShown = false
+        XCTAssertFalse(AppNavigator(defaults: defaults).isWelcomeShown)
+    }
+
+    func testNavigatingDismissesTheNotice() {
+        let navigator = AppNavigator(defaults: UserDefaults(suiteName: "LiveDeskTests-\(UUID().uuidString)")!)
+        navigator.show(.playlistChanged(added: true, needsApply: true))
+        XCTAssertEqual(navigator.notice?.destination, .screenSaver)
+
+        navigator.go(to: .screenSaver)
+        XCTAssertEqual(navigator.section, .screenSaver)
+        XCTAssertNil(navigator.notice)
+    }
+
+    func testNoticesOnlyPointToAPageWhenThereIsSomethingToDo() {
+        XCTAssertNil(AppNotice.playlistChanged(added: false, needsApply: false).destination)
+        XCTAssertEqual(AppNotice.playlistChanged(added: false, needsApply: true).destination, .screenSaver)
+
+        let video = MediaItem(id: UUID(), title: "v", kind: .video, fileName: "v.mp4", addedAt: Date())
+        let image = MediaItem(id: UUID(), title: "i", kind: .image, fileName: "i.png", addedAt: Date())
+        XCTAssertTrue(AppNotice.wallpaperApplied(video).message.contains("动态壁纸"))
+        XCTAssertTrue(AppNotice.wallpaperApplied(image, on: "外接屏").message.contains("“外接屏”的图片壁纸"))
+    }
+
+    func testAerialSelectionIsFoundOnlyAmongDesktopChoices() throws {
+        let id = "00BA71CD-2C54-415A-A68A-8358E677D750"
+        func choice(_ configuration: [String: Any]) throws -> [String: Any] {
+            let data = try PropertyListSerialization.data(fromPropertyList: configuration, format: .binary, options: 0)
+            return ["Content": ["Choices": [["Configuration": data, "Provider": "x"]]]]
+        }
+        let image = try choice(["type": "imageFile"])
+        let aerial = try choice(["assetID": id])
+
+        XCTAssertNil(AerialLockScreenService.isSelected(id, inWallpaperIndex: [String: Any]()))
+        XCTAssertEqual(
+            AerialLockScreenService.isSelected(id, inWallpaperIndex: ["Displays": ["A": ["Desktop": image]]]), false)
+        // The same aerial used as the screen saver does not put it on the lock screen.
+        XCTAssertEqual(
+            AerialLockScreenService.isSelected(
+                id, inWallpaperIndex: ["Displays": ["A": ["Desktop": image, "Idle": aerial]]]), false)
+        XCTAssertEqual(
+            AerialLockScreenService.isSelected(
+                id, inWallpaperIndex: ["Spaces": ["S": ["Default": ["Desktop": aerial]]]]), true)
+    }
+
     func testGuardedCopyOnlyCopiesRegularFilesOfTheOwner() throws {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         let source = root.appendingPathComponent("it's source.mov")

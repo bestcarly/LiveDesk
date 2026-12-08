@@ -10,7 +10,8 @@ final class WallpaperEngine: ObservableObject {
 
     private let library: LibraryStore
     private let settings: AppSettings
-    private var windows: [String: VideoWallpaperWindow] = [:]
+    private let aerial: AerialLockScreenService
+    private var windows: [String: WallpaperWindow] = [:]
     private var appliedStills: [String: String] = [:]
     private var observers: [(NotificationCenter, NSObjectProtocol)] = []
     private var cancellables = Set<AnyCancellable>()
@@ -20,9 +21,10 @@ final class WallpaperEngine: ObservableObject {
     private var sessionActive = true
     private var screenLocked = false
 
-    init(library: LibraryStore, settings: AppSettings) {
+    init(library: LibraryStore, settings: AppSettings, aerial: AerialLockScreenService) {
         self.library = library
         self.settings = settings
+        self.aerial = aerial
         assignments = JSONFile.read([String: WallpaperAssignment].self, from: AppPaths.assignments) ?? [:]
         observeSystem()
         reconcile()
@@ -30,6 +32,10 @@ final class WallpaperEngine: ObservableObject {
     }
 
     var hasVideoWallpaper: Bool { !windows.isEmpty }
+
+    /// The system wallpaper belongs to the lock screen video while one is set, so the desktop
+    /// wallpaper is not copied onto it then.
+    var syncsSystemWallpaper: Bool { settings.syncSystemWallpaper && !aerial.isActive }
 
     func item(on displayID: String) -> MediaItem? {
         library.item(assignments[displayID]?.itemID)
@@ -100,23 +106,24 @@ final class WallpaperEngine: ObservableObject {
                 appliedStills[id] = nil
                 continue
             }
+            let window = windows[id] ?? WallpaperWindow(screen: screen)
+            windows[id] = window
+            window.move(to: screen)
+            window.show(
+                item, scaling: assignment.scaling,
+                muted: settings.wallpaperMuted, volume: settings.wallpaperVolume)
+            guard syncsSystemWallpaper else {
+                appliedStills[id] = nil
+                continue
+            }
             switch item.kind {
             case .image:
-                windows.removeValue(forKey: id)?.close()
                 setSystemWallpaper(item.fileURL, on: id, scaling: assignment.scaling)
             case .video:
-                let window = windows[id] ?? VideoWallpaperWindow(screen: screen)
-                windows[id] = window
-                window.move(to: screen)
-                window.show(
-                    item, scaling: assignment.scaling,
-                    muted: settings.wallpaperMuted, volume: settings.wallpaperVolume)
-                if settings.syncSystemWallpaper {
-                    Task {
-                        guard let poster = await Thumbnailer.shared.poster(for: item),
-                              self.assignments[id]?.itemID == item.id else { return }
-                        self.setSystemWallpaper(poster, on: id, scaling: assignment.scaling)
-                    }
+                Task {
+                    guard let poster = await Thumbnailer.shared.poster(for: item),
+                          self.assignments[id]?.itemID == item.id, self.syncsSystemWallpaper else { return }
+                    self.setSystemWallpaper(poster, on: id, scaling: assignment.scaling)
                 }
             }
         }
@@ -203,6 +210,14 @@ final class WallpaperEngine: ObservableObject {
             .dropFirst()
             .receive(on: RunLoop.main)
             .sink { [weak self] items in self?.prune(keeping: Set(items.map(\.id))) }
+            .store(in: &cancellables)
+
+        aerial.$assets
+            .map { $0.contains(where: \.hasBackup) }
+            .removeDuplicates()
+            .dropFirst()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.reconcile() }
             .store(in: &cancellables)
     }
 

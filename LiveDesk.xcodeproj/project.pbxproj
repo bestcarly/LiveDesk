@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		067B846A51BB2F77E4BBA8E8 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79C958B362DA7570C9448D55 /* AppSettings.swift */; };
 		086CDEE6D5DC1C07153ABF25 /* AppPaths.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30FC1D9DD2CBD02E2BD2727B /* AppPaths.swift */; };
+		B41E06F2A97C35D8E10F2A6B /* Guidance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D3A91C4E5F60B1827A4C9D3 /* Guidance.swift */; };
 		0907B82D7E3C9AE81E88ABD5 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F04593ED75B7177524BA0E64 /* LibraryView.swift */; };
 		18EF207460CA2466562AFA64 /* SaverConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B096EDA795B75E4782674DFE /* SaverConfig.swift */; };
 		1913BF4BB56C3E4A13109ECF /* AerialVideoEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05D5056832C12A91A5C9177 /* AerialVideoEncoder.swift */; };
@@ -22,7 +23,7 @@
 		88E4544D81A215B6BDE06285 /* MediaProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26940C0C18FFEAC914718DD /* MediaProbe.swift */; };
 		8CEE5358FAC42C5D61552FD2 /* LiveDeskSaver.bundle in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 31764613E7E4F83DFBE331FC /* LiveDeskSaver.bundle */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		90050465E459B10CC799AE55 /* LockScreenPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 953D5479B1A97147AEDF7B3C /* LockScreenPage.swift */; };
-		9466ED6C81F3BD04C0E7EF19 /* VideoWallpaperWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C14ECDA3C21EC8274CA3BEF /* VideoWallpaperWindow.swift */; };
+		9466ED6C81F3BD04C0E7EF19 /* WallpaperWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C14ECDA3C21EC8274CA3BEF /* WallpaperWindow.swift */; };
 		952A16648BE382FD7CADCAF2 /* ScreenSaverPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF916ED34C1976A4CA573236 /* ScreenSaverPage.swift */; };
 		99D8B6E78C125D6639F4E9E7 /* MediaItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4205A3AA5BC971AE76950C58 /* MediaItem.swift */; };
 		9E68C67307AD2831A71D3F83 /* LibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1B6BB9280667803BB1A7731 /* LibraryStore.swift */; };
@@ -68,7 +69,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		1C14ECDA3C21EC8274CA3BEF /* VideoWallpaperWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoWallpaperWindow.swift; sourceTree = "<group>"; };
+		1C14ECDA3C21EC8274CA3BEF /* WallpaperWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperWindow.swift; sourceTree = "<group>"; };
 		1E20CD4AB6599F4BD9F41838 /* Shell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell.swift; sourceTree = "<group>"; };
 		1F496B437576B5243142D7F4 /* LiveDeskApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDeskApp.swift; sourceTree = "<group>"; };
 		2BAFC330E85554AB6EBB403D /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
@@ -96,6 +97,7 @@
 		EBFC41BA25E86BD4D7D0E832 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		EE0DB98CD4837F172F02A825 /* DisplaysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplaysView.swift; sourceTree = "<group>"; };
 		EE1648419AC06EF386E2071C /* LiveDesk.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LiveDesk.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7D3A91C4E5F60B1827A4C9D3 /* Guidance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Guidance.swift; sourceTree = "<group>"; };
 		F04593ED75B7177524BA0E64 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
 		FAEC535E11D1C8EAE6985C4D /* LiveDeskSaverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveDeskSaverView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -129,7 +131,7 @@
 				A26940C0C18FFEAC914718DD /* MediaProbe.swift */,
 				92B35CD1A87739CF11100BB5 /* ScreenSaverService.swift */,
 				1E20CD4AB6599F4BD9F41838 /* Shell.swift */,
-				1C14ECDA3C21EC8274CA3BEF /* VideoWallpaperWindow.swift */,
+				1C14ECDA3C21EC8274CA3BEF /* WallpaperWindow.swift */,
 				89EB4E71A1D3BBEF255B2D4A /* WallpaperEngine.swift */,
 			);
 			path = Services;
@@ -200,6 +202,7 @@
 			isa = PBXGroup;
 			children = (
 				EE0DB98CD4837F172F02A825 /* DisplaysView.swift */,
+				7D3A91C4E5F60B1827A4C9D3 /* Guidance.swift */,
 				F04593ED75B7177524BA0E64 /* LibraryView.swift */,
 				953D5479B1A97147AEDF7B3C /* LockScreenPage.swift */,
 				2BAFC330E85554AB6EBB403D /* MainView.swift */,
@@ -348,6 +351,7 @@
 				067B846A51BB2F77E4BBA8E8 /* AppSettings.swift in Sources */,
 				D619392B116A3BBE076BDEAF /* DisplayInfo.swift in Sources */,
 				B779E7D91822528CFD461B8D /* DisplaysView.swift in Sources */,
+				B41E06F2A97C35D8E10F2A6B /* Guidance.swift in Sources */,
 				9E68C67307AD2831A71D3F83 /* LibraryStore.swift in Sources */,
 				0907B82D7E3C9AE81E88ABD5 /* LibraryView.swift in Sources */,
 				7255733F9D476A13D7260C16 /* LiveDeskApp.swift in Sources */,
@@ -360,7 +364,7 @@
 				3601E78DF133CDE5EFD3CA4A /* ScreenSaverService.swift in Sources */,
 				9FB85EEA7D94BD745E62AAC0 /* SettingsView.swift in Sources */,
 				B7E25EE197A16EE1A77970EF /* Shell.swift in Sources */,
-				9466ED6C81F3BD04C0E7EF19 /* VideoWallpaperWindow.swift in Sources */,
+				9466ED6C81F3BD04C0E7EF19 /* WallpaperWindow.swift in Sources */,
 				57D90A60D16B16926AF39E4F /* WallpaperEngine.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

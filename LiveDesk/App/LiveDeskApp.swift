@@ -9,9 +9,10 @@ final class AppEnvironment {
     let wallpaper: WallpaperEngine
     let screenSaver: ScreenSaverService
     let aerial = AerialLockScreenService()
+    let navigator = AppNavigator()
 
     private init() {
-        wallpaper = WallpaperEngine(library: library, settings: settings)
+        wallpaper = WallpaperEngine(library: library, settings: settings, aerial: aerial)
         screenSaver = ScreenSaverService(library: library)
     }
 }
@@ -37,6 +38,11 @@ struct LiveDeskApp: App {
                 .frame(minWidth: 860, minHeight: 540)
         }
         .defaultSize(width: 1120, height: 720)
+        .commands {
+            CommandGroup(replacing: .help) {
+                GuideButton().environmentObject(env.navigator)
+            }
+        }
 
         MenuBarExtra("LiveDesk", systemImage: "play.display") {
             MenuBarContent()
@@ -58,5 +64,6 @@ extension View {
             .environmentObject(env.wallpaper)
             .environmentObject(env.screenSaver)
             .environmentObject(env.aerial)
+            .environmentObject(env.navigator)
     }
 }

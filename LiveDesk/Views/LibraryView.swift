@@ -9,6 +9,7 @@ struct LibraryView: View {
     @EnvironmentObject private var wallpaper: WallpaperEngine
     @EnvironmentObject private var screenSaver: ScreenSaverService
     @State private var selection: UUID?
+    @State private var pendingDeletion: MediaItem?
     @State private var search = ""
     @State private var isImporterShown = false
     @State private var isDropTargeted = false
@@ -41,11 +42,12 @@ struct LibraryView: View {
                         ForEach(items) { item in
                             MediaCard(item: item, isSelected: selection == item.id)
                                 .onTapGesture { selection = item.id }
-                                .contextMenu { MediaActions(item: item) }
+                                .contextMenu { MediaActions(item: item) { pendingDeletion = item } }
                         }
                     }
                     .padding(20)
                 }
+                .safeAreaInset(edge: .top, spacing: 0) { LibraryHint() }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -77,9 +79,11 @@ struct LibraryView: View {
         .inspector(isPresented: $showInspector) {
             Group {
                 if let item = library.item(selection) {
-                    MediaInspector(item: item)
+                    MediaInspector(item: item) { pendingDeletion = item }
                 } else {
-                    Text("选择一个素材查看详情")
+                    Text("选择一个素材，在这里预览、设为壁纸或加入屏保")
+                        .multilineTextAlignment(.center)
+                        .padding()
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
@@ -95,8 +99,24 @@ struct LibraryView: View {
         .alert("部分文件未导入", isPresented: .constant(!skipped.isEmpty)) {
             Button("好") { skipped = [] }
         } message: {
-            Text(skipped.prefix(8).joined(separator: "\n"))
+            Text("以下文件不是图片或视频，或无法读取：\n" + skipped.prefix(8).joined(separator: "\n"))
         }
+        .confirmationDialog(
+            "删除“\(pendingDeletion?.title ?? "")”？",
+            isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } }),
+            presenting: pendingDeletion
+        ) { item in
+            Button("删除", role: .destructive) { library.remove(item.id) }
+        } message: { item in
+            Text(deletionWarning(item))
+        }
+    }
+
+    private func deletionWarning(_ item: MediaItem) -> String {
+        var text = "素材会从 LiveDesk 素材库中删除，导入前的原始文件不受影响。"
+        if wallpaper.isInUse(item.id) { text += "它正在用作壁纸，删除后对应的显示器不再由 LiveDesk 管理。" }
+        if screenSaver.contains(item.id) { text += "它也会从屏保播放列表中移除。" }
+        return text
     }
 
     private func importFiles(_ urls: [URL]) {
@@ -170,6 +190,48 @@ struct MediaCard: View {
     }
 }
 
+/// Explains how to act on a media item and what the card badges mean.
+private struct LibraryHint: View {
+    var body: some View {
+        HStack(spacing: 14) {
+            Text("选中素材后在右侧面板设为壁纸或加入屏保，也可以右键点击素材。")
+            Spacer(minLength: 0)
+            legend("display", "用作壁纸")
+            legend("sparkles.tv", "在屏保列表")
+            legend("star.fill", "已收藏")
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 6)
+        .background(.bar)
+    }
+
+    private func legend(_ symbol: String, _ text: String) -> some View {
+        Label(text, systemImage: symbol).labelStyle(.titleAndIcon)
+    }
+}
+
+/// Applies a media item and tells the user what happened and what to do next.
+@MainActor
+struct MediaCommands {
+    let wallpaper: WallpaperEngine
+    let screenSaver: ScreenSaverService
+    let navigator: AppNavigator
+
+    func setWallpaper(_ item: MediaItem, on display: DisplayInfo? = nil) {
+        wallpaper.apply(item, to: display.map { [$0.id] })
+        navigator.show(.wallpaperApplied(item, on: display?.name))
+    }
+
+    func togglePlaylist(_ item: MediaItem) {
+        screenSaver.toggle(item)
+        navigator.show(.playlistChanged(
+            added: screenSaver.contains(item.id), needsApply: screenSaver.hasPendingChanges))
+    }
+}
+
 private struct Badge: View {
     let symbol: String
     let help: String
@@ -186,40 +248,57 @@ private struct Badge: View {
 /// Shared by the context menu and the inspector.
 struct MediaActions: View {
     let item: MediaItem
+    let requestDeletion: () -> Void
 
     @EnvironmentObject private var library: LibraryStore
     @EnvironmentObject private var wallpaper: WallpaperEngine
     @EnvironmentObject private var screenSaver: ScreenSaverService
+    @EnvironmentObject private var navigator: AppNavigator
+
+    private var commands: MediaCommands {
+        MediaCommands(wallpaper: wallpaper, screenSaver: screenSaver, navigator: navigator)
+    }
 
     var body: some View {
-        Button("设为所有显示器的壁纸") { wallpaper.apply(item) }
+        Button(wallpaper.displays.count > 1 ? "设为所有显示器的壁纸" : "设为壁纸") { commands.setWallpaper(item) }
         if wallpaper.displays.count > 1 {
             Menu("设为指定显示器的壁纸") {
                 ForEach(wallpaper.displays) { display in
-                    Button(display.name) { wallpaper.apply(item, to: [display.id]) }
+                    Button(display.name) { commands.setWallpaper(item, on: display) }
                 }
             }
         }
         if item.kind == .video {
             Button(screenSaver.contains(item.id) ? "从屏保播放列表移除" : "加入屏保播放列表") {
-                screenSaver.toggle(item)
+                commands.togglePlaylist(item)
             }
         }
         Divider()
         Button(item.isFavorite ? "取消收藏" : "收藏") { library.toggleFavorite(item.id) }
         Button("在访达中显示") { NSWorkspace.shared.activateFileViewerSelecting([item.fileURL]) }
         Divider()
-        Button("从素材库删除", role: .destructive) { library.remove(item.id) }
+        Button("从素材库删除…", role: .destructive, action: requestDeletion)
     }
 }
 
 struct MediaInspector: View {
     let item: MediaItem
+    let requestDeletion: () -> Void
 
     @EnvironmentObject private var library: LibraryStore
     @EnvironmentObject private var wallpaper: WallpaperEngine
     @EnvironmentObject private var screenSaver: ScreenSaverService
+    @EnvironmentObject private var navigator: AppNavigator
     @State private var title = ""
+
+    private var commands: MediaCommands {
+        MediaCommands(wallpaper: wallpaper, screenSaver: screenSaver, navigator: navigator)
+    }
+
+    private var wallpaperNote: String {
+        let scope = wallpaper.displays.count > 1 ? "应用到所有显示器。" : ""
+        return scope + "壁纸由 LiveDesk 显示，需要它保持运行；不影响锁屏视频和屏保。"
+    }
 
     var body: some View {
         ScrollView {
@@ -237,6 +316,7 @@ struct MediaInspector: View {
                 TextField("名称", text: $title)
                     .textFieldStyle(.roundedBorder)
                     .onSubmit { library.rename(item.id, to: title) }
+                    .help("修改名称后按回车保存")
 
                 Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
                     infoRow("类型", item.kind == .video ? "视频" : "图片")
@@ -249,17 +329,18 @@ struct MediaInspector: View {
                 Divider()
 
                 Button {
-                    wallpaper.apply(item)
+                    commands.setWallpaper(item)
                 } label: {
                     Label("设为壁纸", systemImage: "display").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
+                note(wallpaperNote)
 
                 if wallpaper.displays.count > 1 {
                     Menu {
                         ForEach(wallpaper.displays) { display in
-                            Button(display.name) { wallpaper.apply(item, to: [display.id]) }
+                            Button(display.name) { commands.setWallpaper(item, on: display) }
                         }
                     } label: {
                         Label("仅设到某个显示器", systemImage: "display.2")
@@ -268,7 +349,7 @@ struct MediaInspector: View {
 
                 if item.kind == .video {
                     Button {
-                        screenSaver.toggle(item)
+                        commands.togglePlaylist(item)
                     } label: {
                         Label(
                             screenSaver.contains(item.id) ? "从屏保播放列表移除" : "加入屏保播放列表",
@@ -277,6 +358,9 @@ struct MediaInspector: View {
                         .frame(maxWidth: .infinity)
                     }
                     .controlSize(.large)
+                    note("更改播放列表后，到“屏幕保护”页点击应用才会生效。")
+                } else {
+                    note("只有视频可以加入屏保播放列表。")
                 }
 
                 HStack {
@@ -286,10 +370,8 @@ struct MediaInspector: View {
                         Label(item.isFavorite ? "取消收藏" : "收藏", systemImage: item.isFavorite ? "star.fill" : "star")
                     }
                     Spacer()
-                    Button(role: .destructive) {
-                        library.remove(item.id)
-                    } label: {
-                        Label("删除", systemImage: "trash")
+                    Button(role: .destructive, action: requestDeletion) {
+                        Label("删除…", systemImage: "trash")
                     }
                 }
             }
@@ -297,6 +379,13 @@ struct MediaInspector: View {
         }
         .onAppear { title = item.title }
         .onChange(of: item.id) { title = item.title }
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func infoRow(_ label: String, _ value: String) -> some View {

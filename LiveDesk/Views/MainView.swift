@@ -40,11 +40,11 @@ enum SidebarSection: Hashable {
 }
 
 struct MainView: View {
-    @State private var section: SidebarSection? = .all
+    @EnvironmentObject private var navigator: AppNavigator
 
     var body: some View {
         NavigationSplitView {
-            List(selection: $section) {
+            List(selection: $navigator.section) {
                 Section("素材库") {
                     ForEach([SidebarSection.all, .videos, .images, .favorites], id: \.self, content: row)
                 }
@@ -54,7 +54,7 @@ struct MainView: View {
             }
             .navigationSplitViewColumnWidth(min: 170, ideal: 190, max: 240)
         } detail: {
-            let current = section ?? .all
+            let current = navigator.section ?? .all
             Group {
                 switch current {
                 case .displays: DisplaysView()
@@ -65,6 +65,14 @@ struct MainView: View {
             }
             .navigationTitle(current.title)
         }
+        .overlay(alignment: .bottom) {
+            if let notice = navigator.notice {
+                NoticeBanner(notice: notice)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.easeInOut(duration: 0.25), value: navigator.notice)
+        .sheet(isPresented: $navigator.isWelcomeShown) { WelcomeView() }
     }
 
     private func row(_ section: SidebarSection) -> some View {
@@ -90,6 +98,7 @@ struct MenuBarContent: View {
         Button("下一张壁纸") { wallpaper.rotate() }
         Button("立即启动屏保") { screenSaver.startNow() }
         Divider()
+        GuideButton()
         SettingsLink { Text("设置…") }
         Button("退出 LiveDesk") { NSApp.terminate(nil) }
             .keyboardShortcut("q")

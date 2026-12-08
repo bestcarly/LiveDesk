@@ -14,7 +14,7 @@ struct SettingsView: View {
                     Text(loginError).font(.caption).foregroundStyle(.red)
                 }
             } footer: {
-                Text("动态壁纸需要 LiveDesk 在后台运行。关闭窗口后应用会留在菜单栏。")
+                Text("桌面壁纸需要 LiveDesk 在后台运行。关闭窗口后应用会留在菜单栏。")
             }
             Section("关于") {
                 LabeledContent("版本", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—")

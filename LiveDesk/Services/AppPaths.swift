@@ -19,6 +19,7 @@ enum AppPaths {
     static var libraryIndex: URL { ensure(root).appendingPathComponent("library.json") }
     static var assignments: URL { ensure(root).appendingPathComponent("wallpapers.json") }
     static var screenSaverState: URL { ensure(root).appendingPathComponent("screensaver.json") }
+    static var lockScreenState: URL { ensure(root).appendingPathComponent("lockscreen.json") }
 
     @discardableResult
     static func ensure(_ url: URL) -> URL {

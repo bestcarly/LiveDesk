@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 struct AerialAsset: Identifiable, Hashable {
     let id: String
@@ -14,7 +14,29 @@ struct AerialAsset: Identifiable, Hashable {
 final class AerialLockScreenService: ObservableObject {
     @Published private(set) var assets: [AerialAsset] = []
     @Published private(set) var isWorking = false
+    /// Whether the replaced aerial is the wallpaper chosen in System Settings, which is what
+    /// makes the lock screen play it; nil when that cannot be told.
+    @Published private(set) var isSelectedAsWallpaper: Bool?
     @Published var lastError: String?
+    /// Which library video each replaced aerial currently holds, keyed by aerial id.
+    private var videoIDs: [String: UUID]
+
+    init() {
+        videoIDs = JSONFile.read([String: UUID].self, from: AppPaths.lockScreenState) ?? [:]
+        reload()
+    }
+
+    /// The aerial that carries the lock screen video.
+    var replaced: AerialAsset? { assets.first(where: \.hasBackup) }
+    var isActive: Bool { replaced != nil }
+
+    func videoID(in asset: AerialAsset) -> UUID? { videoIDs[asset.id] }
+
+    func openWallpaperSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.Wallpaper-Settings.extension") {
+            NSWorkspace.shared.open(url)
+        }
+    }
 
     /// Where this macOS version keeps the downloaded aerials.
     private struct Layout {
@@ -51,6 +73,7 @@ final class AerialLockScreenService: ObservableObject {
     var needsAdministrator: Bool { Self.layout?.needsAdministrator ?? false }
 
     func reload() {
+        defer { isSelectedAsWallpaper = replaced.flatMap { Self.readSelection(of: $0.id) } }
         guard let layout = Self.layout else {
             assets = []
             return
@@ -88,6 +111,7 @@ final class AerialLockScreenService: ObservableObject {
                     Self.reloadCommand,
                 ])
             }
+            setVideoID(item.id, for: asset.id)
             lastError = nil
         } catch {
             lastError = error.localizedDescription
@@ -110,11 +134,49 @@ final class AerialLockScreenService: ObservableObject {
                     Self.reloadCommand,
                 ])
             }
+            setVideoID(nil, for: asset.id)
             lastError = nil
         } catch {
             lastError = error.localizedDescription
         }
         reload()
+    }
+
+    private func setVideoID(_ id: UUID?, for assetID: String) {
+        videoIDs[assetID] = id
+        try? JSONFile.write(videoIDs, to: AppPaths.lockScreenState)
+    }
+
+    private static func readSelection(of assetID: String) -> Bool? {
+        let index = SaverStore.realHome.appendingPathComponent(
+            "Library/Application Support/com.apple.wallpaper/Store/Index.plist")
+        guard let data = try? Data(contentsOf: index),
+              let root = try? PropertyListSerialization.propertyList(from: data, format: nil)
+        else { return nil }
+        return isSelected(assetID, inWallpaperIndex: root)
+    }
+
+    /// Looks through the wallpaper agent's private store for a desktop choice that refers to the
+    /// aerial. The layout of a choice's configuration is not documented, so the aerial id is
+    /// searched in its raw bytes. Returns nil when the store has no desktop choices at all.
+    static func isSelected(_ assetID: String, inWallpaperIndex root: Any) -> Bool? {
+        let needle = Data(assetID.utf8)
+        var sawChoice = false
+        func search(_ node: Any, inDesktop: Bool) -> Bool {
+            if let dictionary = node as? [String: Any] {
+                if inDesktop, let configuration = dictionary["Configuration"] as? Data {
+                    sawChoice = true
+                    if configuration.range(of: needle) != nil { return true }
+                }
+                return dictionary.contains { search($0.value, inDesktop: inDesktop || $0.key == "Desktop") }
+            }
+            if let array = node as? [Any] {
+                return array.contains { search($0, inDesktop: inDesktop) }
+            }
+            return false
+        }
+        if search(root, inDesktop: false) { return true }
+        return sawChoice ? false : nil
     }
 
     /// Keeps the original aerial, once. Always runs as the user, because the backup folder is
