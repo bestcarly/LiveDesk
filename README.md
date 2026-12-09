@@ -2,7 +2,17 @@
 
 macOS 上的桌面壁纸、屏幕保护和锁屏视频管理工具。把图片和视频导入素材库，再分别用到桌面、屏保和锁屏上，三者各用各的素材，互不影响。
 
-要求 macOS 14 及以上。
+要求 macOS 14 及以上。以 [MIT 协议](LICENSE) 开源。
+
+## 界面
+
+| 素材库 | 桌面壁纸 |
+| --- | --- |
+| ![素材库](Screenshots/ld-library.png) | ![桌面壁纸](Screenshots/ld-wallpaper.png) |
+
+| 屏幕保护 | 锁屏视频 |
+| --- | --- |
+| ![屏幕保护](Screenshots/ld-saver.png) | ![锁屏视频](Screenshots/ld-lockscreen.png) |
 
 ## 功能
 
@@ -84,9 +94,14 @@ xcodebuild -project LiveDesk.xcodeproj -scheme LiveDesk -destination 'platform=m
 | `LiveDeskSaver/` | 屏幕保护程序包，构建后嵌入主应用的 Resources |
 | `Shared/` | 应用与屏保共用的配置格式 |
 | `LiveDeskTests/` | 单元测试 |
+| `Screenshots/` | README 使用的界面截图 |
 
 实现上的几个要点：
 
 - 屏保运行在系统的沙盒宿主进程中，无法读取应用自己的文件。应用点击“应用”时把配置和视频写入屏保可读的目录（见 `Shared/SaverConfig.swift` 中的 `SaverStore`）。
 - 锁屏视频的替换逻辑在 `AerialLockScreenService`。macOS 26 的动态墙纸在用户目录下，无需管理员权限；macOS 14 和 15 在系统目录下，替换时需要管理员密码。
 - 访达右键项声明在 `Info.plist` 的 `NSServices` 中，处理逻辑在 `LiveDesk/Services/QuickActions.swift`。
+
+## 协议
+
+本项目以 [MIT 协议](LICENSE) 开源。
