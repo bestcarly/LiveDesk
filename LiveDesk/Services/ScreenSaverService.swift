@@ -142,10 +142,6 @@ final class ScreenSaverService: ObservableObject {
             : "x-apple.systempreferences:com.apple.ScreenSaver-Settings.extension")
     }
 
-    func openLockScreenSettings() {
-        open("x-apple.systempreferences:com.apple.Lock-Screen-Settings.extension")
-    }
-
     private func open(_ string: String) {
         if let url = URL(string: string) { NSWorkspace.shared.open(url) }
     }

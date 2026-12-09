@@ -21,8 +21,10 @@ final class AppEnvironment {
     }
 }
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var services: FinderServices?
+    private var windowObservers: [NSObjectProtocol] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Wallpapers must come up at login even when no window is opened.
@@ -30,6 +32,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.services = services
         NSApp.servicesProvider = services
         NSUpdateDynamicServices()
+
+        let center = NotificationCenter.default
+        windowObservers = [
+            center.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.updateDockIcon() }
+            },
+            // The window still counts as visible while it is closing, so look once it is gone.
+            center.addObserver(forName: NSWindow.willCloseNotification, object: nil, queue: .main) { [weak self] _ in
+                DispatchQueue.main.async { self?.updateDockIcon() }
+            },
+        ]
+    }
+
+    /// The Dock icon is there only while a regular window is open. With none, the app keeps
+    /// running from the menu bar; the wallpaper panels and the menu bar item do not count.
+    private func updateDockIcon() {
+        let hasWindow = NSApp.windows.contains {
+            $0.isVisible && $0.styleMask.contains(.titled) && !($0 is NSPanel)
+        }
+        let policy: NSApplication.ActivationPolicy = hasWindow ? .regular : .accessory
+        guard NSApp.activationPolicy() != policy else { return }
+        NSApp.setActivationPolicy(policy)
+        if hasWindow { NSApp.activate(ignoringOtherApps: true) }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }

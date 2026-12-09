@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct LockScreenPage: View {
-    @EnvironmentObject private var screenSaver: ScreenSaverService
     @EnvironmentObject private var library: LibraryStore
     @EnvironmentObject private var aerial: AerialLockScreenService
     @EnvironmentObject private var navigator: AppNavigator
@@ -88,33 +87,6 @@ struct LockScreenPage: View {
             } footer: {
                 Text("锁屏界面显示的是系统墙纸，所以锁屏视频占用系统墙纸的位置；桌面壁纸由 LiveDesk 自己的窗口显示。两者互不影响：在 LiveDesk 里更换桌面壁纸不会改变锁屏视频。\(aerial.needsAdministrator ? "替换时需要管理员密码。" : "")退出 LiveDesk 后，桌面会露出锁屏视频的画面。")
             }
-
-            Section {
-                StepRow(
-                    1, "在“屏幕保护”中添加视频并应用",
-                    detail: "需要先完成“屏幕保护”页的全部步骤",
-                    done: screenSaver.isInstalled
-                ) {
-                    Button("前往屏幕保护") { navigator.go(to: .screenSaver) }
-                }
-                StepRow(
-                    2, "把“屏幕保护程序启动后需要密码”设为“立即”",
-                    detail: "这一项在系统设置里，LiveDesk 无法读取它是否已设置"
-                ) {
-                    Button("打开锁屏设置") { screenSaver.openLockScreenSettings() }
-                }
-                StepRow(
-                    3, "屏保启动时播放视频，并要求密码才能回到桌面",
-                    detail: "点击“立即启动”可以马上试一次"
-                ) {
-                    Button("立即启动") { screenSaver.startNow() }
-                        .disabled(!screenSaver.isInstalled)
-                }
-            } header: {
-                Text("备选：用屏保代替（不改动系统文件）")
-            } footer: {
-                Text("这种方式播放的是屏保播放列表里的视频，而且只在屏幕保护程序运行时出现：空闲超时、触发角或点击“立即启动”。直接锁定屏幕时 macOS 不会启动屏保，动一下鼠标也会退回密码界面。")
-            }
         }
         .formStyle(.grouped)
         .onAppear(perform: refresh)
@@ -138,7 +110,6 @@ struct LockScreenPage: View {
     }
 
     private func refresh() {
-        screenSaver.refreshStatus()
         aerial.reload()
         if let asset = aerial.replaced {
             assetID = asset.id
