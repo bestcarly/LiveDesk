@@ -39,7 +39,11 @@ final class LibraryStore: ObservableObject {
                 skipped.append(source.lastPathComponent)
                 continue
             }
-            let metadata = await MediaProbe.metadata(of: destination, kind: kind)
+            guard let metadata = await MediaProbe.metadata(of: destination, kind: kind) else {
+                try? FileManager.default.removeItem(at: destination)
+                skipped.append(source.lastPathComponent)
+                continue
+            }
             let size = (try? destination.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
             items.insert(
                 MediaItem(
@@ -58,8 +62,8 @@ final class LibraryStore: ObservableObject {
         return skipped
     }
 
-    /// Imports the files and returns their items. A file that is already in the library (same
-    /// name, kind and size) is not copied again, so repeating a Finder action leaves no duplicates.
+    /// Imports the files and returns their items. An identical file already in the library
+    /// is not copied again, so repeating a Finder action leaves no duplicates.
     func importReusingExisting(_ urls: [URL]) async -> [MediaItem] {
         var result: [MediaItem] = []
         for url in urls {
@@ -68,6 +72,7 @@ final class LibraryStore: ObservableObject {
             let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize
             if let existing = items.first(where: {
                 $0.kind == kind && $0.title == title && size.map(Int64.init) == $0.fileSize
+                    && FileManager.default.contentsEqual(atPath: url.path, andPath: $0.fileURL.path)
             }) {
                 result.append(existing)
                 continue

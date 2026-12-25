@@ -213,7 +213,7 @@ final class WallpaperEngine: ObservableObject {
             .store(in: &cancellables)
 
         aerial.$assets
-            .map { $0.contains(where: \.hasBackup) }
+            .map { $0.contains(where: \.hasAppliedVideo) }
             .removeDuplicates()
             .dropFirst()
             .receive(on: RunLoop.main)
