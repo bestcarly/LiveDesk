@@ -150,13 +150,21 @@ final class ScreenSaverService: ObservableObject {
         guard let source = Self.bundledURL else {
             throw ShellError(message: "应用包内缺少屏保组件，请重新安装 LiveDesk")
         }
+        try Self.installBundle(from: source, to: Self.installedURL)
+    }
+
+    static func installBundle(from source: URL, to destination: URL) throws {
         let fm = FileManager.default
-        let destination = Self.installedURL
         try fm.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let staged = destination.deletingLastPathComponent()
+            .appendingPathComponent(".LiveDesk-\(UUID().uuidString).saver")
+        defer { try? fm.removeItem(at: staged) }
+        try fm.copyItem(at: source, to: staged)
         if fm.fileExists(atPath: destination.path) {
-            try fm.removeItem(at: destination)
+            try fm.replaceItemAt(destination, withItemAt: staged)
+        } else {
+            try fm.moveItem(at: staged, to: destination)
         }
-        try fm.copyItem(at: source, to: destination)
     }
 
     /// Writes the config and videos to the first store directory that accepts them.

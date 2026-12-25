@@ -5,6 +5,7 @@ struct AerialAsset: Identifiable, Hashable {
     let name: String
     let fileURL: URL
     var hasBackup: Bool
+    var hasAppliedVideo: Bool
 }
 
 /// Experimental. macOS plays the "aerial" videos from a known folder on the real lock screen, so
@@ -27,8 +28,10 @@ final class AerialLockScreenService: ObservableObject {
     }
 
     /// The aerial that carries the lock screen video.
-    var replaced: AerialAsset? { assets.first(where: \.hasBackup) }
-    var isActive: Bool { replaced != nil }
+    var replaced: AerialAsset? {
+        assets.first(where: \.hasAppliedVideo) ?? assets.first(where: \.hasBackup)
+    }
+    var isActive: Bool { replaced?.hasAppliedVideo == true }
 
     func videoID(in asset: AerialAsset) -> UUID? { videoIDs[asset.id] }
 
@@ -73,7 +76,7 @@ final class AerialLockScreenService: ObservableObject {
     var needsAdministrator: Bool { Self.layout?.needsAdministrator ?? false }
 
     func reload() {
-        defer { isSelectedAsWallpaper = replaced.flatMap { Self.readSelection(of: $0.id) } }
+        defer { isSelectedAsWallpaper = isActive ? replaced.flatMap { Self.readSelection(of: $0.id) } : nil }
         guard let layout = Self.layout else {
             assets = []
             return
@@ -87,7 +90,8 @@ final class AerialLockScreenService: ObservableObject {
                 let id = url.deletingPathExtension().lastPathComponent
                 return AerialAsset(
                     id: id, name: names[id] ?? id, fileURL: url,
-                    hasBackup: FileManager.default.fileExists(atPath: Self.backupURL(for: id).path))
+                    hasBackup: FileManager.default.fileExists(atPath: Self.backupURL(for: id).path),
+                    hasAppliedVideo: videoIDs[id] != nil)
             }
             .sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
     }
@@ -96,10 +100,12 @@ final class AerialLockScreenService: ObservableObject {
         guard item.kind == .video, let layout = Self.layout else { return }
         isWorking = true
         defer { isWorking = false }
+        var startedWriting = false
         do {
             let exported = try await AerialVideoEncoder.encode(item.fileURL)
             defer { try? FileManager.default.removeItem(at: exported) }
             try Self.backUp(asset)
+            startedWriting = true
             if layout.needsAdministrator {
                 try Shell.runPrivileged(
                     Self.guardedCopyCommand(from: exported, over: asset.fileURL) + " && " + Self.reloadCommand)
@@ -114,6 +120,9 @@ final class AerialLockScreenService: ObservableObject {
             setVideoID(item.id, for: asset.id)
             lastError = nil
         } catch {
+            // A failed in-place write may have left a partial video. Keep the backup
+            // available for recovery, but do not report the replacement as active.
+            if startedWriting { setVideoID(nil, for: asset.id) }
             lastError = error.localizedDescription
         }
         reload()

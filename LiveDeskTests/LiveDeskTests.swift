@@ -14,9 +14,9 @@ final class LiveDeskTests: XCTestCase {
         try? FileManager.default.removeItem(at: root)
     }
 
-    private func makePNG(named name: String) throws -> URL {
+    private func makePNG(named name: String, color: NSColor = .systemBlue) throws -> URL {
         let image = NSImage(size: NSSize(width: 8, height: 4), flipped: false) { rect in
-            NSColor.systemBlue.setFill()
+            color.setFill()
             rect.fill()
             return true
         }
@@ -53,6 +53,71 @@ final class LiveDeskTests: XCTestCase {
         XCTAssertEqual(first.count, 1)
         XCTAssertEqual(second.map(\.id), first.map(\.id))
         XCTAssertEqual(store.items.count, 1)
+    }
+
+    func testFinderImportKeepsDifferentFilesWithTheSameNameAndSize() async throws {
+        let first = try makePNG(named: "sky.png")
+        let firstBytes = try Data(contentsOf: first)
+        let second = try makePNG(named: "sky.png", color: .systemRed)
+        var secondBytes = try Data(contentsOf: second)
+        XCTAssertNotEqual(firstBytes, secondBytes)
+        let size = max(firstBytes.count, secondBytes.count)
+        let firstURL = root.appendingPathComponent("first/sky.png")
+        let secondURL = root.appendingPathComponent("second/sky.png")
+        try FileManager.default.createDirectory(at: firstURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: secondURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try (firstBytes + Data(repeating: 0, count: size - firstBytes.count)).write(to: firstURL)
+        secondBytes.append(contentsOf: repeatElement(0, count: size - secondBytes.count))
+        try secondBytes.write(to: secondURL)
+
+        let store = LibraryStore()
+        let firstImport = await store.importReusingExisting([firstURL])
+        let secondImport = await store.importReusingExisting([secondURL])
+        let original = try XCTUnwrap(firstImport.first)
+        let imported = try XCTUnwrap(secondImport.first)
+        XCTAssertNotEqual(original.id, imported.id)
+        XCTAssertEqual(store.items.count, 2)
+    }
+
+    func testImportRejectsUndecodableMediaAndRemovesCopies() async throws {
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let image = root.appendingPathComponent("broken.png")
+        let video = root.appendingPathComponent("broken.mov")
+        try Data("not an image".utf8).write(to: image)
+        try Data("not a movie".utf8).write(to: video)
+        let store = LibraryStore()
+
+        let skipped = await store.importFiles([image, video])
+        XCTAssertEqual(skipped, ["broken.png", "broken.mov"])
+        XCTAssertTrue(store.items.isEmpty)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: AppPaths.library.path), [])
+    }
+
+    func testSaverInstallPreservesExistingBundleWhenStagingFails() throws {
+        let fm = FileManager.default
+        let destination = root.appendingPathComponent("Screen Savers/LiveDesk.saver")
+        try fm.createDirectory(at: destination, withIntermediateDirectories: true)
+        let old = destination.appendingPathComponent("old")
+        try Data("original".utf8).write(to: old)
+        let source = root.appendingPathComponent("missing.saver")
+
+        XCTAssertThrowsError(try ScreenSaverService.installBundle(from: source, to: destination))
+        XCTAssertEqual(try Data(contentsOf: old), Data("original".utf8))
+        let contents = try fm.contentsOfDirectory(atPath: destination.deletingLastPathComponent().path)
+        XCTAssertEqual(contents, ["LiveDesk.saver"])
+    }
+
+    func testSaverInstallReplacesBundleAfterStaging() throws {
+        let fm = FileManager.default
+        let source = root.appendingPathComponent("source.saver")
+        let destination = root.appendingPathComponent("Screen Savers/LiveDesk.saver")
+        try fm.createDirectory(at: source, withIntermediateDirectories: true)
+        try fm.createDirectory(at: destination, withIntermediateDirectories: true)
+        try Data("new".utf8).write(to: source.appendingPathComponent("contents"))
+        try Data("old".utf8).write(to: destination.appendingPathComponent("contents"))
+
+        try ScreenSaverService.installBundle(from: source, to: destination)
+        XCTAssertEqual(try Data(contentsOf: destination.appendingPathComponent("contents")), Data("new".utf8))
     }
 
     func testRemoveDeletesFile() async throws {

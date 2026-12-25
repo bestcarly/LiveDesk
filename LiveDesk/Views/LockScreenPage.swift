@@ -104,7 +104,7 @@ struct LockScreenPage: View {
     }
 
     private var currentVideoText: String {
-        guard let asset = aerial.replaced else { return "尚未替换" }
+        guard aerial.isActive, let asset = aerial.replaced else { return "尚未替换" }
         let title = library.item(aerial.videoID(in: asset))?.title
         return "当前锁屏视频：" + (title ?? "自定义视频")
     }

@@ -17,28 +17,30 @@ enum MediaProbe {
         return nil
     }
 
-    static func metadata(of url: URL, kind: MediaItem.Kind) async -> MediaMetadata {
+    static func metadata(of url: URL, kind: MediaItem.Kind) async -> MediaMetadata? {
         switch kind {
         case .image:
             guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-                  let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
-            else { return MediaMetadata() }
-            return MediaMetadata(
-                width: props[kCGImagePropertyPixelWidth] as? Int ?? 0,
-                height: props[kCGImagePropertyPixelHeight] as? Int ?? 0)
+                  let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
+            else { return nil }
+            return MediaMetadata(width: image.width, height: image.height)
         case .video:
             let asset = AVURLAsset(url: url)
-            var result = MediaMetadata()
-            if let duration = try? await asset.load(.duration) {
-                result.duration = duration.seconds
-            }
-            if let track = try? await asset.loadTracks(withMediaType: .video).first,
-               let (size, transform) = try? await track.load(.naturalSize, .preferredTransform) {
-                let rect = CGRect(origin: .zero, size: size).applying(transform)
-                result.width = Int(abs(rect.width).rounded())
-                result.height = Int(abs(rect.height).rounded())
-            }
-            return result
+            guard (try? await asset.load(.isPlayable)) == true,
+                  let duration = try? await asset.load(.duration),
+                  duration.seconds.isFinite, duration.seconds > 0,
+                  let track = try? await asset.loadTracks(withMediaType: .video).first,
+                  let (size, transform) = try? await track.load(.naturalSize, .preferredTransform)
+            else { return nil }
+            let rect = CGRect(origin: .zero, size: size).applying(transform)
+            guard rect.width.isFinite, rect.height.isFinite,
+                  abs(rect.width) >= 1, abs(rect.height) >= 1 else { return nil }
+            let generator = AVAssetImageGenerator(asset: asset)
+            guard (try? await generator.image(at: .zero)) != nil else { return nil }
+            return MediaMetadata(
+                width: Int(abs(rect.width).rounded()),
+                height: Int(abs(rect.height).rounded()),
+                duration: duration.seconds)
         }
     }
 
